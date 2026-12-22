@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EXTRAXTION — Quetzal Works Candidate</title>
+<meta name="description" content="Extract Water, Fire, Air and Metals. Upgrade Extraxtors, salvage relics, unlock the Chronicles before the Year 7000 reset.">
+<meta property="og:title" content="EXTRAXTION">
+<meta property="og:description" content="An elemental idle extraction game. Four reserves. Ancient relics. One countdown to Year 7000.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<style>
+  :root{
+    --bg:#070b12; --panel:#0e1622; --panel2:#111c2c; --line:#1e2d42;
+    --text:#e6eef8; --muted:#93a7bd; --cyan:#22d3ee; --gold:#f5b942;
+    --water:#38bdf8; --fire:#fb7185; --air:#a5f3fc; --metal:#fbbf24;
+    --good:#34d399; --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#12314a 0%,var(--bg) 55%);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(7,11,18,.88);
+    border-bottom:1px solid var(--line);padding:12px 14px}
+  .wrap{max-width:980px;margin:0 auto;padding:14px}
+  .brand{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:980px;margin:0 auto}
+  h1{margin:0;font-size:22px;letter-spacing:.14em}
+  h1 .x{color:var(--cyan)}
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .shards{background:linear-gradient(135deg,#3a2a07,#1c1607);border:1px solid #6b5216;color:#ffd97a;
+    padding:8px 12px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap}
+  .grid{display:grid;gap:14px}
+  @media(min-width:820px){.grid{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 4px;font-size:16px;letter-spacing:.06em}
+  .hint{color:var(--muted);font-size:12.5px;line-height:1.45;margin:0 0 12px}
+  .res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:560px){.res{grid-template-columns:repeat(4,1fr)}}
+  .resbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}
+  .resbox .ico{font-size:22px}
+  .resbox .name{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+  .resbox .amt{font-size:20px;font-weight:900;margin-top:2px}
+  .resbox .rate{font-size:11.5px;color:var(--muted)}
+  .bar{height:6px;background:#0a1220;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;border-radius:99px;transition:width .3s}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:800;
+    background:#1c2b40;color:var(--text);transition:transform .06s,filter .15s}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .primary{background:linear-gradient(135deg,#0891b2,#155e75);color:#fff;width:100%;font-size:16px;padding:16px}
+  .gold{background:linear-gradient(135deg,#b45309,#92400e);color:#fff}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1}
+  .tier{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;
+    padding:12px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+  .tier .ico{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;
+    background:#0a1524;border:1px solid var(--line);flex:none}
+  .tier .info{flex:1;min-width:0}
+  .tier .tname{font-weight:900}
+  .tier .tdesc{color:var(--muted);font-size:12.5px;line-height:1.4}
+  .tier .actions{display:flex;flex-direction:column;gap:6px;flex:none}
+  .tier .actions button{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  .badge{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:2px 8px;
+    border-radius:999px;background:#12314a;color:var(--cyan);vertical-align:middle;margin-left:6px}
+  .badge.owned{background:#0c2e22;color:var(--good)}
+  .badge.paid{background:#3a2a07;color:#ffd97a}
+  .count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .count div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.02)}
+  .count b{display:block;font-size:19px}
+  .count span{font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .relic{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+  .relic b{font-size:14px}
+  .rarity{font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+  .r-common{color:#cbd5e1}.r-rare{color:var(--water)}.r-epic{color:#c084fc}.r-legendary{color:var(--gold)}
+  .chapter{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .chapter.locked{opacity:.55}
+  .chapter h3{margin:0 0 6px;font-size:14.5px}
+  .chapter p{margin:0;color:#c4d3e4;font-size:13.5px;line-height:1.55}
+  .chapter .req{color:var(--muted);font-size:11.5px;margin-top:8px}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:50;
+    background:#132238;border:1px solid #2b4566;color:#fff;padding:12px 18px;border-radius:14px;
+    font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #offline{position:fixed;inset:0;z-index:60;background:rgba(3,6,11,.82);display:none;place-items:center;padding:18px}
+  #offline.show{display:grid}
+  #offline .box{background:var(--panel2);border:1px solid #2b4566;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
+  #offline h2{margin:0 0 8px}
+  #offline p{color:var(--muted);line-height:1.55;font-size:14px}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:22px 14px 34px;line-height:1.6}
+  .tapwrap{text-align:center;padding:6px 0 2px}
+  #core{width:150px;height:150px;border-radius:50%;font-size:52px;margin:6px auto 10px;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#164e63,#0a1a2c 70%);border:2px solid #155e75;
+    box-shadow:0 0 40px rgba(34,211,238,.25),inset 0 0 30px rgba(34,211,238,.15);color:#fff}
+  #core:active{transform:scale(.94)}
+  .float{position:fixed;z-index:40;font-weight:900;color:var(--cyan);pointer-events:none;
+    animation:rise 1s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  @keyframes rise{to{transform:translateY(-70px);opacity:0}}
+  .statline{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px dashed #1a2a40}
+  .statline b{color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>EXTRA<span class="x">X</span>TION</h1>
+      <div class="sub">Quetzal Works candidate · elemental idle extraction</div>
+    </div>
+    <div class="shards">◆ <span id="shards">0</span> Shards</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- Reserves -->
+    <section class="card span2">
+      <h2>🌍 Elemental Reserves</h2>
+      <p class="hint">Your Extraxtors draw Water, Fire, Air and Metals around the clock — even while you are away.
+        Refine reserves into Shards to upgrade your rig.</p>
+      <div class="res" id="resGrid"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="gold" onclick="refine()">⚗️ Refine All Reserves → Shards</button>
+        <button class="ghost" onclick="refineHalf()">Refine Half</button>
+      </div>
+      <p class="hint" style="margin-top:8px">Refining pays <b>1 Shard per 5 units</b> of each element. Relic salvaging spends raw reserves, so keep a stockpile.</p>
+    </section>
+
+    <!-- Tap core -->
+    <section class="card">
+      <h2>🌀 Extraction Core</h2>
+      <p class="hint">Tap the core to surge every element at once. Surge strength grows with your total extraction rate.</p>
+      <div class="tapwrap">
+        <button id="core" onclick="tapCore(event)" aria-label="Tap extraction core">🪶</button>
+        <div class="hint" id="tapInfo"></div>
+      </div>
+      <div class="statline"><span>Total extraction rate</span><b id="statRate">—</b></div>
+      <div class="statline"><span>Relic multiplier</span><b id="statMult">—</b></div>
+      <div class="statline"><span>Lifetime extracted</span><b id="statLife">—</b></div>
+      <div class="statline"><span>Core surges</span><b id="statTaps">—</b></div>
+    </section>
+
+    <!-- Countdown -->
+    <section class="card">
+      <h2>⏳ Countdown to the Year 7000 Reset</h2>
+      <p class="hint">The Chronicles say the vaults seal and the world re-links at the turn of Year 7000.
+        Every reserve you extract before then is proof you were awake for it.</p>
+      <div class="count">
+        <div><b id="cdY">—</b><span>Years</span></div>
+        <div><b id="cdD">—</b><span>Days</span></div>
+        <div><b id="cdH">—</b><span>Hours</span></div>
+        <div><b id="cdM">—</b><span>Minutes</span></div>
+      </div>
+      <p class="hint" style="margin-top:12px" id="cdNote"></p>
+      <div class="statline"><span>Operative rank</span><b id="statRank">—</b></div>
+      <div class="statline"><span>Relics salvaged</span><b id="statRelics">—</b></div>
+      <div class="statline"><span>Chapters decoded</span><b id="statChapters">—</b></div>
+    </section>
+
+    <!-- Extraxtors -->
+    <section class="card span2">
+      <h2>⚙️ Extraxtors</h2>
+      <p class="hint">Buy tiers with Shards earned in play, or take the shortcut when payment links go live.
+        Every tier can be leveled up — each level adds its full base rate again.</p>
+      <div id="tiers"></div>
+    </section>
+
+    <!-- Conduits -->
+    <section class="card">
+      <h2>🔀 Elemental Conduits</h2>
+      <p class="hint">Tune one element at a time. Each conduit level adds <b>+25%</b> to that element's flow.</p>
+      <div id="conduits"></div>
+    </section>
+
+    <!-- Relics -->
+    <section class="card">
+      <h2>🏺 Relic Salvaging</h2>
+      <p class="hint">Spend <b>25 of each element</b> to salvage a buried relic. Every relic permanently raises
+        all extraction. Rarer relics, stronger blessing.</p>
+      <button class="primary" id="salvageBtn" onclick="salvage()">🏺 Salvage a Relic</button>
+      <div id="relicList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- Lore -->
+    <section class="card span2">
+      <h2>📜 Chronicles of the Extraction</h2>
+      <p class="hint">Chapters decode as your lifetime extraction grows. The last one is the reason for the countdown.</p>
+      <div id="lore"></div>
+    </section>
+
+    <!-- Save -->
+    <section class="card span2">
+      <h2>💾 Vault Save</h2>
+      <p class="hint">Progress saves on this device automatically, and your Extraxtors keep working while you are gone
+        (offline gains capped at 12 hours). Export a backup before clearing browser data.</p>
+      <div class="row">
+        <button onclick="exportSave()">⬇️ Export Backup</button>
+        <button onclick="document.getElementById('importFile').click()">⬆️ Import Backup</button>
+        <button class="ghost" onclick="hardReset()">Reset Vault</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importSave(event)">
+    </section>
+
+  </div>
+</div>
+
+<footer>
+  EXTRAXTION · a Quetzal Works rebuild candidate — not locked until Drew says so.<br>
+  Extract. Refine. Salvage. Decode. Before Year 7000.
+</footer>
+
+<div id="offline" role="dialog" aria-modal="true">
+  <div class="box">
+    <div style="font-size:44px">🪶</div>
+    <h2>While you were away…</h2>
+    <p id="offlineText"></p>
+    <button class="primary" onclick="document.getElementById('offline').classList.remove('show')">Collect Reserves</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   EXTRAXTION — Quetzal Works rebuild candidate
+   Single-file idle game. No external dependencies.
+   Payment teasers: fill STRIPE_LINKS when Drew approves live links.
+   ============================================================ */
+const STRIPE_LINKS = {
+  pulse:   "https://buy.stripe.com/14AeVd04jgicePlcZu9R60A",   // $1.99 teaser — placeholder, intentionally empty
+  void:    "https://buy.stripe.com/14A3cv2cr1niaz5aRm9R60B",   // $4.99 teaser — placeholder, intentionally empty
+  quantum: "https://buy.stripe.com/bJe9AT6sHfe8bD95x29R60C"    // $9.99 teaser — placeholder, intentionally empty
+};
+
+const ELEMENTS = [
+  {id:"water", name:"Water",  ico:"💧", color:"#38bdf8"},
+  {id:"fire",  name:"Fire",   ico:"🔥", color:"#fb7185"},
+  {id:"air",   name:"Air",    ico:"🌬️", color:"#a5f3fc"},
+  {id:"metal", name:"Metals", ico:"◆", color:"#fbbf24"}
+];
+
+const TIERS = [
+  {id:"scrap",   ico:"🔩", name:"Scrap Siphon",            rate:0.3, shardCost:0,    usd:null,    desc:"Hand-built from vault scrap. Humble, honest, always humming."},
+  {id:"pulse",   ico:"⚡", name:"Pulse Core Extraxtor",    rate:1.2, shardCost:250,  usd:"$1.99", desc:"Rhythmic pulse draws. The first real upgrade to your rig."},
+  {id:"void",    ico:"🕳️", name:"Void-Siphon MK-III",      rate:3.5, shardCost:750,  usd:"$4.99", desc:"Pulls reserves through a pinhole of nothing. Do not stare into it."},
+  {id:"quantum", ico:"🔮", name:"Quantum Aether Extraxtor",rate:8.0, shardCost:2000, usd:"$9.99", desc:"Extracts from every timeline at once. The vaults fear this machine."}
+];
+
+const RELIC_POOL = [
+  {name:"Cracked Clay Tablet",     rarity:"common",    mult:0.02, flavor:"Half a shopping list. Half a prophecy."},
+  {name:"Copper Quetzal Feather",  rarity:"common",    mult:0.02, flavor:"It hums near running water."},
+  {name:"Obsidian Mirror Shard",   rarity:"rare",      mult:0.05, flavor:"Your reflection blinks second."},
+  {name:"Sunstone Compass",        rarity:"rare",      mult:0.05, flavor:"Always points at the nearest vault."},
+  {name:"Jade Serpent Coil",       rarity:"epic",      mult:0.12, flavor:"Warm to the touch. Slightly breathing."},
+  {name:"Aether Tuning Fork",      rarity:"epic",      mult:0.12, flavor:"One strike and every conduit sings."},
+  {name:"The First Extraxtor Key", rarity:"legendary", mult:0.30, flavor:"It fits a door that has not been built yet."},
+  {name:"Heart of the Seventh Vault",rarity:"legendary",mult:0.30, flavor:"It beats in time with the countdown."}
+];
+
+const LORE = [
+  {title:"Chapter I — The Quiet Reserves", req:0,
+   text:"When the noise washed away, four reserves remained under the world: Water that remembers, Fire that waits, Air that carries voices, and Metals that hold the shape of everything lost. The first operatives did not dig. They listened, and the reserves rose to meet them."},
+  {title:"Chapter II — The Siphon Makers", req:500,
+   text:"The Siphon Makers built machines that ask instead of take. A Scrap Siphon asks politely. A Pulse Core asks in rhythm. The Void-Siphon asks a question so empty that the reserves rush in to fill it."},
+  {title:"Chapter III — Relics of the Sealed Vaults", req:5000,
+   text:"Every relic is a receipt. Someone, in some earlier turning of the world, extracted enough to matter — and left proof buried where only patient hands would salvage it. Your collection is not treasure. It is testimony."},
+  {title:"Chapter IV — The Architects' Ledger", req:50000,
+   text:"The Architects kept one ledger with four columns. When all four columns balance, the vaults open. No single element saves anyone; that was the whole design. Water without Fire drowns. Fire without Air suffocates. Metals without either are just weight."},
+  {title:"Chapter V — Year 7000", req:250000,
+   text:"At the turn of Year 7000 the countdown ends and the re-link begins. The Chronicles do not say the world ends. They say the world reconnects — every vault, every operative, every reserve, one network again. Extract like you plan to be there. You are the signal they are waiting for."}
+];
+
+const RANKS = [
+  [0,"Initiate"],[500,"Siphon Hand"],[5000,"Vault Runner"],[25000,"Relic Keeper"],
+  [100000,"Conduit Master"],[500000,"Architect's Heir"],[2000000,"Sovereign of Reserves"]
+];
+
+const SAVE_KEY = "extraxtion_v1";
+const OFFLINE_CAP_MS = 12 * 60 * 60 * 1000;
+
+function defaultState(){
+  return {
+    shards: 50,
+    elements: {water:0, fire:0, air:0, metal:0},
+    tierLevels: {scrap:1, pulse:0, void:0, quantum:0},
+    conduits: {water:0, fire:0, air:0, metal:0},
+    relics: [],
+    lifetime: 0,
+    taps: 0,
+    lastSeen: Date.now()
+  };
+}
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    return {
+      ...base, ...parsed,
+      elements:{...base.elements, ...(parsed.elements||{})},
+      tierLevels:{...base.tierLevels, ...(parsed.tierLevels||{})},
+      conduits:{...base.conduits, ...(parsed.conduits||{})},
+      relics:Array.isArray(parsed.relics) ? parsed.relics : []
+    };
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  state.lastSeen = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- economy ---------- */
+function relicMult(){
+  return 1 + state.relics.reduce((sum,r)=>sum + (r.mult||0), 0);
+}
+function baseRate(){
+  return TIERS.reduce((sum,t)=>sum + t.rate * (state.tierLevels[t.id]||0), 0);
+}
+function elementRate(id){
+  return baseRate() * relicMult() * (1 + 0.25 * (state.conduits[id]||0));
+}
+function totalRate(){
+  return ELEMENTS.reduce((sum,e)=>sum + elementRate(e.id), 0);
+}
+function tierLevelCost(tier){
+  const lvl = state.tierLevels[tier.id]||0;
+  if(lvl === 0) return tier.shardCost;
+  return Math.ceil(40 * Math.pow(1.55, lvl) * (1 + tier.rate));
+}
+function conduitCost(id){
+  return Math.ceil(60 * Math.pow(1.7, state.conduits[id]||0));
+}
+function rank(){
+  let r = RANKS[0][1];
+  for(const [req,name] of RANKS) if(state.lifetime >= req) r = name;
+  return r;
+}
+function fmt(n){
+  if(n < 1000) return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
+  const units = ["K","M","B","T","Qa","Qi"];
+  let u = -1;
+  while(n >= 1000 && u < units.length-1){ n/=1000; u++; }
+  return (Math.floor(n*100)/100) + units[u];
+}
+
+/* ---------- actions ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+
+function tapCore(ev){
+  const surge = Math.max(2, baseRate() * relicMult() * 2);
+  for(const e of ELEMENTS){
+    const gain = surge * (1 + 0.25*(state.conduits[e.id]||0));
+    state.elements[e.id] += gain;
+    state.lifetime += gain;
+  }
+  state.taps++;
+  if(ev && ev.clientX){
+    const f = document.createElement("div");
+    f.className = "float";
+    f.textContent = "+" + fmt(surge) + " each";
+    f.style.left = (ev.clientX - 30) + "px";
+    f.style.top = (ev.clientY - 10) + "px";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(), 1000);
+  }
+  save(); render();
+}
+
+function refinePortion(fraction){
+  let shards = 0;
+  for(const e of ELEMENTS){
+    const amount = state.elements[e.id] * fraction;
+    const gained = Math.floor(amount / 5);
+    if(gained > 0){
+      state.elements[e.id] -= gained * 5;
+      shards += gained;
+    }
+  }
+  if(shards <= 0){ toast("Not enough reserves yet — 5 units refine into 1 Shard."); return; }
+  state.shards += shards;
+  toast("⚗️ Refined into ◆ " + fmt(shards) + " Shards");
+  save(); render();
+}
+function refine(){ refinePortion(1); }
+function refineHalf(){ refinePortion(0.5); }
+
+function buyTier(id){
+  const tier = TIERS.find(t=>t.id===id);
+  const cost = tierLevelCost(tier);
+  if(state.shards < cost){ toast("Need ◆ " + fmt(cost) + " Shards for " + tier.name + "."); return; }
+  state.shards -= cost;
+  state.tierLevels[id] = (state.tierLevels[id]||0) + 1;
+  toast(tier.ico + " " + tier.name + " → Level " + state.tierLevels[id]);
+  save(); render();
+}
+
+function buyTierUsd(id){
+  const tier = TIERS.find(t=>t.id===id);
+  const link = STRIPE_LINKS[id];
+  if(!link){
+    toast(tier.usd + " shortcut coming soon — earn it with ◆ " + fmt(tier.shardCost) + " Shards for now.");
+    return;
+  }
+  window.open(link, "_blank", "noopener,noreferrer");
+}
+
+function buyConduit(id){
+  const cost = conduitCost(id);
+  if(state.shards < cost){ toast("Need ◆ " + fmt(cost) + " Shards for that conduit."); return; }
+  state.shards -= cost;
+  state.conduits[id]++;
+  const el = ELEMENTS.find(e=>e.id===id);
+  toast(el.ico + " " + el.name + " conduit → Level " + state.conduits[id] + " (+25% flow)");
+  save(); render();
+}
+
+function salvage(){
+  const cost = 25;
+  for(const e of ELEMENTS){
+    if(state.elements[e.id] < cost){
+      toast("Salvaging needs 25 of each element. Short on " + e.name + ".");
+      return;
+    }
+  }
+  for(const e of ELEMENTS) state.elements[e.id] -= cost;
+  const roll = Math.random();
+  let rarity = "common";
+  if(roll > 0.97) rarity = "legendary";
+  else if(roll > 0.85) rarity = "epic";
+  else if(roll > 0.55) rarity = "rare";
+  const pool = RELIC_POOL.filter(r=>r.rarity===rarity);
+  const relic = pool[Math.floor(Math.random()*pool.length)];
+  state.relics.unshift({...relic, foundAt:new Date().toISOString().slice(0,10)});
+  toast("🏺 Salvaged: " + relic.name + " (" + rarity + ", +" + Math.round(relic.mult*100) + "% all extraction)");
+  save(); render();
+}
+
+/* ---------- save tools ---------- */
+function exportSave(){
+  save();
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "extraxtion-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Backup downloaded.");
+}
+function importSave(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data.elements || !data.tierLevels) throw new Error("bad file");
+      state = {...defaultState(), ...data};
+      save(); render();
+      toast("Vault restored from backup.");
+    }catch(err){ toast("That backup file could not be read."); }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+function hardReset(){
+  if(!confirm("Reset the vault? All reserves, Extraxtors and relics will be lost.")) return;
+  state = defaultState();
+  save(); render();
+  toast("Vault reset. The reserves await, Initiate.");
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  document.getElementById("shards").textContent = fmt(state.shards);
+
+  const maxAmt = Math.max(1, ...ELEMENTS.map(e=>state.elements[e.id]));
+  document.getElementById("resGrid").innerHTML = ELEMENTS.map(e=>`
+    <div class="resbox">
+      <div class="ico">${e.ico}</div>
+      <div class="name">${e.name}</div>
+      <div class="amt">${fmt(state.elements[e.id])}</div>
+      <div class="rate">+${fmt(elementRate(e.id))}/sec</div>
+      <div class="bar"><i style="width:${Math.min(100, state.elements[e.id]/maxAmt*100)}%;background:${e.color}"></i></div>
+    </div>`).join("");
+
+  document.getElementById("tapInfo").textContent =
+    "Each surge: +" + fmt(Math.max(2, baseRate()*relicMult()*2)) + " of every element";
+  document.getElementById("statRate").textContent = fmt(totalRate()) + " units/sec";
+  document.getElementById("statMult").textContent = "×" + relicMult().toFixed(2);
+  document.getElementById("statLife").textContent = fmt(state.lifetime) + " units";
+  document.getElementById("statTaps").textContent = fmt(state.taps);
+  document.getElementById("statRank").textContent = rank();
+  document.getElementById("statRelics").textContent = state.relics.length;
+  document.getElementById("statChapters").textContent =
+    LORE.filter(c=>state.lifetime >= c.req).length + " / " + LORE.length;
+
+  document.getElementById("tiers").innerHTML = TIERS.map(t=>{
+    const lvl = state.tierLevels[t.id]||0;
+    const cost = tierLevelCost(t);
+    const owned = lvl > 0;
+    return `
+    <div class="tier">
+      <div class="ico">${t.ico}</div>
+      <div class="info">
+        <div class="tname">${t.name}
+          ${owned ? `<span class="badge owned">LVL ${lvl}</span>` : ""}
+          ${t.usd ? `<span class="badge paid">${t.usd} shortcut</span>` : `<span class="badge">starter</span>`}
+        </div>
+        <div class="tdesc">${t.desc}<br>
+          Rate: <b>${fmt(t.rate)} /sec each element</b>${owned ? ` · now contributing ${fmt(t.rate*lvl)}/sec` : ""}</div>
+      </div>
+      <div class="actions">
+        <button onclick="buyTier('${t.id}')" ${state.shards < cost ? "disabled" : ""}>
+          ${owned ? "⬆ Level Up" : "◆ Unlock"} · ◆${fmt(cost)}
+        </button>
+        ${t.usd ? `<button class="gold" onclick="buyTierUsd('${t.id}')">${t.usd} Shortcut</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("conduits").innerHTML = ELEMENTS.map(e=>{
+    const cost = conduitCost(e.id);
+    return `
+    <div class="tier">
+      <div class="ico">${e.ico}</div>
+      <div class="info">
+        <div class="tname">${e.name} Conduit <span class="badge">LVL ${state.conduits[e.id]||0}</span></div>
+        <div class="tdesc">Flow bonus: +${(state.conduits[e.id]||0)*25}% · now +${fmt(elementRate(e.id))}/sec</div>
+      </div>
+      <div class="actions">
+        <button onclick="buyConduit('${e.id}')" ${state.shards < cost ? "disabled" : ""}>⬆ ◆${fmt(cost)}</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const canSalvage = ELEMENTS.every(e=>state.elements[e.id] >= 25);
+  document.getElementById("salvageBtn").disabled = !canSalvage;
+  document.getElementById("relicList").innerHTML = state.relics.length
+    ? state.relics.slice(0,12).map(r=>`
+      <div class="relic">
+        <span class="rarity r-${r.rarity}">${r.rarity}</span>
+        <b> ${r.name}</b> <span style="color:var(--good);font-weight:800">+${Math.round(r.mult*100)}%</span>
+        <div class="hint" style="margin:4px 0 0">${r.flavor} <span style="opacity:.7">· salvaged ${r.foundAt||""}</span></div>
+      </div>`).join("")
+      + (state.relics.length > 12 ? `<p class="hint">…and ${state.relics.length-12} more relics in the vault.</p>` : "")
+    : `<p class="hint">No relics yet. The buried vaults are patient, but they reward the persistent.</p>`;
+
+  document.getElementById("lore").innerHTML = LORE.map(c=>{
+    const open = state.lifetime >= c.req;
+    return `
+    <div class="chapter ${open ? "" : "locked"}">
+      <h3>${open ? "📜" : "🔒"} ${c.title}</h3>
+      <p>${open ? c.text : "████████ ████████ ████ ████████. Keep extracting to decode this transmission."}</p>
+      <div class="req">${open ? "Decoded" : "Requires " + fmt(c.req) + " lifetime extracted · you are at " + fmt(state.lifetime)}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- countdown ---------- */
+function renderCountdown(){
+  const target = new Date(Date.UTC(7000,0,1));
+  const now = new Date();
+  let diff = Math.max(0, target - now);
+  const years = Math.floor(diff / (365.2425*24*3600*1000));
+  diff -= years * 365.2425*24*3600*1000;
+  const days = Math.floor(diff / (24*3600*1000));
+  diff -= days * 24*3600*1000;
+  const hours = Math.floor(diff / (3600*1000));
+  const mins = Math.floor((diff - hours*3600*1000) / 60000);
+  document.getElementById("cdY").textContent = years.toLocaleString("en-US");
+  document.getElementById("cdD").textContent = days;
+  document.getElementById("cdH").textContent = hours;
+  document.getElementById("cdM").textContent = mins;
+  document.getElementById("cdNote").textContent =
+    "That is roughly " + fmt((target-now)/(24*3600*1000)) +
+    " days of extraction left. Plenty of time to become a legend — no time to waste.";
+}
+
+/* ---------- offline gains + loop ---------- */
+function applyOfflineGains(){
+  const now = Date.now();
+  const away = Math.min(OFFLINE_CAP_MS, Math.max(0, now - (state.lastSeen||now)));
+  if(away < 60*1000) return;
+  const seconds = away/1000;
+  const gains = ELEMENTS.map(e=>{
+    const gain = elementRate(e.id) * seconds;
+    state.elements[e.id] += gain;
+    state.lifetime += gain;
+    return e.ico + " +" + fmt(gain) + " " + e.name;
+  });
+  const mins = Math.round(away/60000);
+  const when = mins >= 60 ? (Math.floor(mins/60) + "h " + (mins%60) + "m") : (mins + " minutes");
+  document.getElementById("offlineText").innerHTML =
+    "Your Extraxtors kept working for <b>" + when + "</b>" +
+    (away >= OFFLINE_CAP_MS ? " (12-hour cap reached)" : "") + ":<br><br>" + gains.join("<br>");
+  document.getElementById("offline").classList.add("show");
+}
+
+let lastTick = Date.now();
+let saveCounter = 0;
+setInterval(()=>{
+  const now = Date.now();
+  const dt = Math.min(5, (now - lastTick)/1000);
+  lastTick = now;
+  for(const e of ELEMENTS){
+    const gain = elementRate(e.id) * dt;
+    state.elements[e.id] += gain;
+    state.lifetime += gain;
+  }
+  render();
+  if(++saveCounter >= 20){ saveCounter = 0; save(); }
+}, 250);
+
+setInterval(renderCountdown, 30000);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) save(); });
+window.addEventListener("beforeunload", save);
+
+applyOfflineGains();
+render();
+renderCountdown();
+save();
+
+// Stripe return unlock (honor-system, same posture as Sovereign Command)
+(function(){const u=new URLSearchParams(location.search).get('unlocked');if(!u)return;
+ const tier=TIERS.find(t=>t.id===u);if(tier&&tier.id!=='scrap'){state.tierLevels[tier.id]=(state.tierLevels[tier.id]||0)+1;save();render();toast(tier.name+' unlocked — thank you!');}
+ history.replaceState({},'',location.pathname);})();
+</script>
+</body>
+</html>

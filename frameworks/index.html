@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quetzal FrameWorks — Free Video Rotation + Look Lock</title>
+<meta name="description" content="Rotate free AI video generators, retire dead ones, lock character looks, compile 9:16 hyper-realistic cinematic prompts.">
+<style>body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0}header{padding:16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}h1{margin:0;color:#fff;font-size:20px}main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}@media(min-width:900px){main{grid-template-columns:1fr 1fr}}section{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px}input,textarea{background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:10px;color:#fff;width:100%;box-sizing:border-box;margin:4px 0}button{background:#1e293b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}a{color:#67e8f9}.row{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #1e293b;border-radius:12px;margin:6px 0}.grow{flex:1}.small{font-size:12px;color:#94a3b8}.next{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);padding:12px;border-radius:12px}</style></head>
+<body >
+<header >
+<div><h1 >🪶 Quetzal FrameWorks</h1><p >Free-generator rotation · Look Lock · 9:16 hyper-realistic cinematic</p></div>
+<div ><button onclick="exportAll()" >Export JSON</button>
+<label >Import<input type="file" accept=".json"  onchange="importAll(event)"></label></div></header>
+
+<main >
+<section >
+<h2 >🎬 Generator Rotation</h2>
+<p >Next up is picked from living free tiers. Mark dead ones gone — they leave the rotation. Check dates keep the list honest.</p>
+<div id="next" class="next"></div>
+<div ><input id="newName" placeholder="New free generator name" >
+<input id="newUrl" placeholder="URL" >
+<button onclick="addGen()" >ADD</button></div>
+<div id="gens" ></div>
+</section>
+
+<section >
+<h2 >🔒 Look Lock</h2>
+<p >Lock face, hair, colors, outfit, scenery once. Every prompt carries the lock — no drift.</p>
+<div >
+<input id="lk-name" placeholder="Character name" >
+<input id="lk-face" placeholder="Face / features" >
+<input id="lk-hair" placeholder="Hair" >
+<input id="lk-colors" placeholder="Colors (corner, kit)" >
+<input id="lk-outfit" placeholder="Outfit / gloves" >
+<input id="lk-scene" placeholder="Scenery / arena" >
+<input id="lk-action" placeholder="Action this clip" >
+</div>
+<div ><button onclick="saveLock()" >SAVE LOCK</button>
+<button onclick="compile()" >COMPILE PROMPT</button>
+<button onclick="copyPrompt()" >COPY</button></div>
+<textarea id="prompt" rows="7"  placeholder="Compiled prompt appears here"></textarea>
+<div id="locks" ></div>
+</section></main>
+<div id="toast" ></div>
+<script>
+const SEED=[
+["Kling AI","https://klingai.com","daily free credits, strong realism"],
+["Hailuo / MiniMax","https://hailuoai.video","free credits, fast motion"],
+["PixVerse","https://app.pixverse.ai","free daily credits"],
+["Vidu","https://www.vidu.com","free credits, character consistency"],
+["Luma Dream Machine","https://lumalabs.ai/dream-machine","limited free"],
+["Runway","https://runwayml.com","trial credits"],
+["Pika","https://pika.art","free tier"],
+["Google Flow / Veo","https://labs.google/flow","credits via Google AI"],
+["Grok Imagine","https://grok.com","with X/Grok access"],
+["CapCut / Seedance","https://www.capcut.com","free tools"],
+["Wan (open)","https://wan.video","open model hosts vary"],
+["HunyuanVideo (open)","https://hunyuan.tencent.com","open model hosts vary"],
+["LTX Studio","https://ltx.studio","free tier"],
+["Hedra","https://www.hedra.com","free credits, talking heads"],
+["Kaiber","https://kaiber.ai","trial"]];
+let gens=JSON.parse(localStorage.getItem('qf_gens'))||SEED.map((s,i)=>({id:i,name:s[0],url:s[1],note:s[2],status:'alive',checked:'',uses:0}));
+let locks=JSON.parse(localStorage.getItem('qf_locks'))||[];
+const save=()=>{localStorage.setItem('qf_gens',JSON.stringify(gens));localStorage.setItem('qf_locks',JSON.stringify(locks))};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2400)};
+function render(){
+ const alive=gens.filter(g=>g.status==='alive').sort((a,b)=>a.uses-b.uses);
+ document.getElementById('next').innerHTML=alive.length?`▶ <b>Next up:</b> <a  target="_blank" href="${alive[0].url}">${alive[0].name}</a> — ${alive[0].note} <button onclick="useGen(${alive[0].id})" >USED IT</button>`:'No living generators — add one.';
+ document.getElementById('gens').innerHTML=gens.map(g=>`<div class="row" style="${g.status==='alive'?'':'opacity:.45'}">
+ <div ><a target="_blank" href="${g.url}" >${g.name}</a><div >${g.note} · uses ${g.uses}${g.checked?' · checked '+g.checked:''}</div></div>
+ <button onclick="checkGen(${g.id})" >✓ works</button>
+ <button onclick="toggleGen(${g.id})" >${g.status==='alive'?'dead':'revive'}</button></div>`).join('');
+ document.getElementById('locks').innerHTML=locks.map((l,i)=>`<div class="row"><span >${l.name}</span>
+ <button onclick="loadLock(${i})" >load</button>
+ <button onclick="locks.splice(${i},1);save();render()" >delete</button></div>`).join('');
+}
+function useGen(id){gens.find(g=>g.id===id).uses++;save();render();toast('Rotation advanced')}
+function checkGen(id){const g=gens.find(g=>g.id===id);g.checked=new Date().toISOString().slice(0,10);g.status='alive';save();render()}
+function toggleGen(id){const g=gens.find(g=>g.id===id);g.status=g.status==='alive'?'dead':'alive';save();render()}
+function addGen(){const n=newName.value.trim(),u=newUrl.value.trim();if(!n)return toast('Name it first');
+ gens.push({id:Date.now(),name:n,url:u||'#',note:'added '+new Date().toISOString().slice(0,10),status:'alive',checked:'',uses:0});newName.value=newUrl.value='';save();render();toast(n+' in rotation')}
+const F=['name','face','hair','colors','outfit','scene','action'];
+const readLock=()=>Object.fromEntries(F.map(f=>[f,document.getElementById('lk-'+f).value.trim()]));
+function saveLock(){const l=readLock();if(!l.name)return toast('Name the lock');locks=locks.filter(x=>x.name!==l.name);locks.push(l);save();render();toast('Lock saved: '+l.name)}
+function loadLock(i){F.forEach(f=>document.getElementById('lk-'+f).value=locks[i][f]||'');compile()}
+function compile(){const l=readLock();
+ document.getElementById('prompt').value=`Vertical 9:16, hyper-realistic, cinematic, 10 seconds. ${l.name}: face — ${l.face}; hair — ${l.hair}; colors — ${l.colors}; outfit — ${l.outfit}. Setting: ${l.scene}. Action: ${l.action}. Continuous motion, consistent identity, same face/hair/colors/outfit in every frame, no text, no watermark, no morphing, natural anatomy, fast pace.`}
+function copyPrompt(){compile();navigator.clipboard.writeText(document.getElementById('prompt').value);toast('Prompt copied')}
+function exportAll(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({gens,locks},null,2)],{type:'application/json'}));a.download='quetzal-frameworks.json';a.click()}
+function importAll(e){const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);gens=d.gens||gens;locks=d.locks||locks;save();render();toast('Imported')}catch{toast('Bad file')}};r.readAsText(e.target.files[0])}
+render();
+</script></body></html>

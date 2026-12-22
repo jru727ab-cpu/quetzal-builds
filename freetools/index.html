@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quetzal FreeTools — Free Tools Hub</title>
+<meta name="description" content="Ten free browser tools: word counter, password generator, unit converter, percentage calculator, color palettes, JSON formatter, Base64, stopwatch and more. No sign-up, runs on your device.">
+<meta property="og:title" content="Quetzal FreeTools"><meta property="og:description" content="Ten free tools. No sign-up. Runs on your device.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<style>
+*{box-sizing:border-box}body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0}
+header{padding:18px 16px 8px;max-width:1100px;margin:auto}h1{margin:0;color:#fff;font-size:24px}.sub{color:#94a3b8;font-size:13px;margin-top:4px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;max-width:1100px;margin:auto}
+nav button{background:#0f172a;border:1px solid #1e293b;color:#cbd5e1;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+nav button.on{background:#164e63;border-color:#0891b2;color:#fff}
+main{max-width:1100px;margin:auto;padding:0 16px 40px}
+section{display:none;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:18px}
+section.on{display:block}h2{margin:0 0 4px;color:#fff;font-size:19px}.hint{color:#94a3b8;font-size:13px;margin:0 0 14px}
+textarea,input,select{background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:11px;color:#fff;width:100%;font-size:15px;margin:5px 0}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,monospace;font-size:14px}
+button.act{background:#0891b2;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:#1e293b;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat{background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:#67e8f9}.stat span{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.out{background:#0A0E17;border:1px solid #164e63;border-radius:12px;padding:14px;margin-top:12px;word-break:break-all;font-family:ui-monospace,monospace;font-size:15px;min-height:24px}
+label{font-size:13px;color:#94a3b8;display:block;margin-top:8px}
+input[type=range]{padding:0}input[type=checkbox]{width:auto}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.chk label{display:flex;gap:6px;align-items:center;margin:0;color:#cbd5e1}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+.sw{border-radius:12px;height:110px;display:flex;align-items:flex-end;padding:10px;font-family:ui-monospace,monospace;font-weight:700;cursor:pointer;border:1px solid #1e293b}
+.big{font-size:52px;font-weight:900;color:#fff;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}
+.laps{font-family:ui-monospace,monospace;font-size:14px;color:#94a3b8;white-space:pre-line}
+footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:#64748b;font-size:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#164e63;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;display:none;z-index:9}
+</style></head><body>
+<header><h1>🪶 Quetzal FreeTools</h1><p class="sub">Ten free tools. No sign-up, no uploads — everything runs on your device.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="t-words"><h2>Word Counter</h2><p class="hint">Paste or type — counts update live.</p>
+<textarea id="wc-in" placeholder="Start typing…" oninput="wc()"></textarea>
+<div class="grid">
+<div class="stat"><b id="wc-w">0</b><span>Words</span></div><div class="stat"><b id="wc-c">0</b><span>Characters</span></div>
+<div class="stat"><b id="wc-cn">0</b><span>No spaces</span></div><div class="stat"><b id="wc-s">0</b><span>Sentences</span></div>
+<div class="stat"><b id="wc-p">0</b><span>Paragraphs</span></div><div class="stat"><b id="wc-r">0m</b><span>Reading time</span></div></div></section>
+
+<section id="t-pass"><h2>Password Generator</h2><p class="hint">Generated locally with your browser's secure random source. Nothing is sent anywhere.</p>
+<label>Length: <b id="pw-len-v">16</b></label><input type="range" id="pw-len" min="6" max="64" value="16" oninput="pwLen()">
+<div class="chk"><label><input type="checkbox" id="pw-lower" checked> lowercase</label><label><input type="checkbox" id="pw-upper" checked> UPPERCASE</label>
+<label><input type="checkbox" id="pw-num" checked> numbers</label><label><input type="checkbox" id="pw-sym" checked> symbols</label></div>
+<button class="act" onclick="pwGen()">Generate</button><button class="ghost" onclick="copyEl('pw-out')">Copy</button>
+<div class="out" id="pw-out">—</div><p class="hint" id="pw-strength"></p></section>
+
+<section id="t-qr"><h2>Text → Share Link</h2><p class="hint">Turns any text into a shareable link that carries the text inside it. (QR rendering comes with the Pro pack — this encoder is the free core.)</p>
+<textarea id="qr-in" placeholder="Text, note, Wi-Fi details, anything…" style="min-height:80px"></textarea>
+<button class="act" onclick="qrMake()">Make share link</button><button class="ghost" onclick="copyEl('qr-out')">Copy link</button>
+<div class="out" id="qr-out">—</div><p class="hint" id="qr-note"></p></section>
+
+<section id="t-unit"><h2>Unit Converter</h2><p class="hint">Length, weight, temperature, volume, speed, data.</p>
+<div class="row"><div><label>Category</label><select id="uc-cat" onchange="ucFill()"></select></div>
+<div><label>Amount</label><input type="number" id="uc-amt" value="1" oninput="uc()"></div></div>
+<div class="row"><div><label>From</label><select id="uc-from" onchange="uc()"></select></div>
+<div><label>To</label><select id="uc-to" onchange="uc()"></select></div></div>
+<div class="out" id="uc-out">—</div></section>
+
+<section id="t-pct"><h2>Percentage Calculator</h2><p class="hint">Three everyday questions, answered live.</p>
+<label>What is <input type="number" id="pc-a" value="15" style="width:90px;display:inline-block" oninput="pc()"> % of
+<input type="number" id="pc-b" value="200" style="width:110px;display:inline-block" oninput="pc()"> ?</label><div class="out" id="pc-o1">—</div>
+<label><input type="number" id="pc-c" value="30" style="width:90px;display:inline-block" oninput="pc()"> is what % of
+<input type="number" id="pc-d" value="200" style="width:110px;display:inline-block" oninput="pc()"> ?</label><div class="out" id="pc-o2">—</div>
+<label>From <input type="number" id="pc-e" value="200" style="width:110px;display:inline-block" oninput="pc()"> to
+<input type="number" id="pc-f" value="250" style="width:110px;display:inline-block" oninput="pc()"> is what % change?</label><div class="out" id="pc-o3">—</div></section>
+
+<section id="t-color"><h2>Color Palette Generator</h2><p class="hint">Tap Generate, tap a swatch to copy its hex.</p>
+<button class="act" onclick="palette()">Generate palette</button><button class="ghost" onclick="copyPalette()">Copy all hex</button>
+<div class="swatches" id="pal"></div></section>
+
+<section id="t-lorem"><h2>Lorem Generator</h2><p class="hint">Placeholder text for layouts and mockups.</p>
+<div class="row"><div><label>Paragraphs</label><input type="number" id="lo-n" value="3" min="1" max="20"></div>
+<div><label>Sentences each</label><input type="number" id="lo-s" value="4" min="1" max="12"></div></div>
+<button class="act" onclick="lorem()">Generate</button><button class="ghost" onclick="copyEl('lo-out')">Copy</button>
+<div class="out" id="lo-out" style="white-space:pre-wrap;font-family:system-ui">—</div></section>
+
+<section id="t-json"><h2>JSON Formatter</h2><p class="hint">Beautify, minify, and validate. Errors point at the problem.</p>
+<textarea id="js-in" placeholder='{"paste":"json here"}'></textarea>
+<button class="act" onclick="jsonFmt(2)">Beautify</button><button class="ghost" onclick="jsonFmt(0)">Minify</button>
+<button class="ghost" onclick="copyEl('js-out')">Copy result</button>
+<div class="out" id="js-out" style="white-space:pre-wrap">—</div></section>
+
+<section id="t-b64"><h2>Base64 Encode / Decode</h2><p class="hint">Unicode-safe, both directions.</p>
+<textarea id="b6-in" placeholder="Text or Base64…" style="min-height:90px"></textarea>
+<button class="act" onclick="b64(1)">Encode</button><button class="ghost" onclick="b64(0)">Decode</button>
+<button class="ghost" onclick="copyEl('b6-out')">Copy result</button>
+<div class="out" id="b6-out">—</div></section>
+
+<section id="t-time"><h2>Stopwatch & Timer</h2><p class="hint">Lap times, or count down with a buzz at zero.</p>
+<div class="big" id="tm-disp">00:00.0</div>
+<div style="text-align:center"><button class="act" id="tm-btn" onclick="tmToggle()">Start</button>
+<button class="ghost" onclick="tmLap()">Lap</button><button class="ghost" onclick="tmReset()">Reset</button></div>
+<div class="row" style="margin-top:14px"><div><label>Timer minutes</label><input type="number" id="tm-min" value="5" min="0"></div>
+<div><label>Timer seconds</label><input type="number" id="tm-sec" value="0" min="0" max="59"></div></div>
+<div style="text-align:center"><button class="act" onclick="tmStartTimer()">Start timer</button></div>
+<p class="laps" id="tm-laps"></p></section>
+</main>
+<footer>Quetzal Works candidate build — free tools stay free. Everything runs locally in your browser; no data leaves your device.</footer>
+<div id="toast"></div>
+<script>
+const TOOLS=[["words","📝 Words"],["pass","🔐 Password"],["qr","🔗 Share Link"],["unit","📏 Units"],["pct","% Percent"],["color","🎨 Palette"],["lorem","¶ Lorem"],["json","{ } JSON"],["b64","64 Base64"],["time","⏱ Time"]];
+const nav=document.getElementById('tabs');
+TOOLS.forEach(([id,label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(id,b);if(!i)b.classList.add('on');nav.appendChild(b)});
+function show(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');location.hash=id}
+document.getElementById('t-words').classList.add('on');
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2000)};
+function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied'))}
+/* word counter */
+function wc(){const t=document.getElementById('wc-in').value;const w=(t.match(/\S+/g)||[]).length;
+wcSet('wc-w',w);wcSet('wc-c',t.length);wcSet('wc-cn',t.replace(/\s/g,'').length);
+wcSet('wc-s',(t.match(/[.!?]+(?=\s|$)/g)||[]).length);wcSet('wc-p',t.trim()?t.trim().split(/\n\s*\n/).length:0);
+const mins=w/200;wcSet('wc-r',mins<1?Math.round(mins*60)+'s':mins.toFixed(1)+'m')}
+function wcSet(id,v){document.getElementById(id).textContent=v}
+/* password */
+function pwLen(){document.getElementById('pw-len-v').textContent=document.getElementById('pw-len').value}
+function pwGen(){let pool='';if(pwChk('pw-lower'))pool+='abcdefghijkmnpqrstuvwxyz';if(pwChk('pw-upper'))pool+='ABCDEFGHJKLMNPQRSTUVWXYZ';
+if(pwChk('pw-num'))pool+='23456789';if(pwChk('pw-sym'))pool+='!@#$%^&*()-_=+[]{}<>?';
+if(!pool)return toast('Pick at least one type');const len=+document.getElementById('pw-len').value;
+const rnd=new Uint32Array(len);crypto.getRandomValues(rnd);let out='';
+for(let i=0;i<len;i++)out+=pool[rnd[i]%pool.length];
+document.getElementById('pw-out').textContent=out;
+const bits=Math.round(len*Math.log2(pool.length));
+document.getElementById('pw-strength').textContent='≈ '+bits+' bits of entropy — '+(bits<50?'weak':bits<80?'decent':bits<110?'strong':'very strong')}
+function pwChk(id){return document.getElementById(id).checked}
+/* share link */
+function qrMake(){const t=document.getElementById('qr-in').value;if(!t.trim())return toast('Type something first');
+const enc=btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const link=location.origin+location.pathname+'#share='+enc;
+document.getElementById('qr-out').textContent=link;
+document.getElementById('qr-note').textContent='Anyone opening this link sees your text decoded below. Length: '+link.length+' chars.'}
+if(location.hash.startsWith('#share=')){try{const enc=location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/');
+const txt=decodeURIComponent(escape(atob(enc)));show('qr',document.querySelectorAll('nav button')[2]);
+document.getElementById('qr-in').value=txt;document.getElementById('qr-out').textContent=txt;
+document.getElementById('qr-note').textContent='Decoded from the link you opened.'}catch(e){}}
+/* units */
+const UNITS={Length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,yd:.9144,ft:.3048,in:.0254},
+Weight:{kg:1,g:.001,lb:.45359237,oz:.028349523125,t:1000},
+Volume:{L:1,mL:.001,gal:3.785411784,qt:.946352946,cup:.2365882365,'fl oz':.0295735295625},
+Speed:{'km/h':1,'mph':1.609344,'m/s':3.6,'knots':1.852},
+Data:{MB:1,KB:.001,GB:1000,TB:1e6,bytes:1e-6}};
+const TEMP=['°C','°F','K'];
+const catSel=document.getElementById('uc-cat');
+[...Object.keys(UNITS),'Temperature'].forEach(c=>catSel.add(new Option(c,c)));
+function ucFill(){const cat=catSel.value;const units=cat==='Temperature'?TEMP:Object.keys(UNITS[cat]);
+['uc-from','uc-to'].forEach((id,i)=>{const s=document.getElementById(id);s.innerHTML='';units.forEach(u=>s.add(new Option(u,u)));s.selectedIndex=i?1:0});uc()}
+function uc(){const cat=catSel.value,amt=parseFloat(document.getElementById('uc-amt').value);
+const f=document.getElementById('uc-from').value,t=document.getElementById('uc-to').value;const out=document.getElementById('uc-out');
+if(isNaN(amt)){out.textContent='—';return}let res;
+if(cat==='Temperature'){let c=f==='°C'?amt:f==='°F'?(amt-32)*5/9:amt-273.15;res=t==='°C'?c:t==='°F'?c*9/5+32:c+273.15}
+else res=amt*UNITS[cat][f]/UNITS[cat][t];
+out.textContent=amt+' '+f+' = '+(Math.abs(res)>=1e6||(Math.abs(res)<1e-4&&res!==0)?res.toExponential(4):parseFloat(res.toPrecision(8)))+' '+t}
+ucFill();
+/* percent */
+function pc(){const g=id=>parseFloat(document.getElementById(id).value);
+document.getElementById('pc-o1').textContent=isNaN(g('pc-a'))||isNaN(g('pc-b'))?'—':(g('pc-a')/100*g('pc-b')).toLocaleString(undefined,{maximumFractionDigits:4});
+document.getElementById('pc-o2').textContent=!g('pc-d')?'—':(g('pc-c')/g('pc-d')*100).toFixed(2)+'%';
+document.getElementById('pc-o3').textContent=!g('pc-e')?'—':((g('pc-f')-g('pc-e'))/Math.abs(g('pc-e'))*100).toFixed(2)+'% '+(g('pc-f')>=g('pc-e')?'increase':'decrease')}
+pc();
+/* palette */
+let palHex=[];
+function palette(){const base=Math.random()*360;const modes=[[0,30,60,180,210],[0,72,144,216,288],[0,120,240,60,300],[0,15,-15,180,195]];
+const offs=modes[Math.floor(Math.random()*modes.length)];palHex=[];
+document.getElementById('pal').innerHTML=offs.map(o=>{const h=(base+o+360)%360,s=55+Math.random()*35,l=35+Math.random()*35;
+const hex=hslHex(h,s,l);palHex.push(hex);const dark=l<55;
+return `<div class="sw" style="background:${hex};color:${dark?'#fff':'#111'}" onclick="navigator.clipboard.writeText('${hex}');toast('${hex} copied')">${hex}</div>`}).join('')}
+function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function copyPalette(){navigator.clipboard.writeText(palHex.join(', '));toast('Palette copied')}palette();
+/* lorem */
+const LOREM='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum'.split(' ');
+function lorem(){const n=Math.min(20,Math.max(1,+document.getElementById('lo-n').value||1));
+const s=Math.min(12,Math.max(1,+document.getElementById('lo-s').value||1));let paras=[];
+for(let p=0;p<n;p++){let sents=[];for(let i=0;i<s;i++){const len=6+Math.floor(Math.random()*9);let words=[];
+for(let w=0;w<len;w++)words.push(LOREM[Math.floor(Math.random()*LOREM.length)]);
+words[0]=words[0][0].toUpperCase()+words[0].slice(1);sents.push(words.join(' ')+'.')}paras.push(sents.join(' '))}
+document.getElementById('lo-out').textContent=paras.join('\n\n')}lorem();
+/* json */
+function jsonFmt(sp){const inp=document.getElementById('js-in').value,out=document.getElementById('js-out');
+try{out.textContent=JSON.stringify(JSON.parse(inp),null,sp||undefined);out.style.color='';toast('Valid JSON')}
+catch(e){out.textContent='✗ '+e.message;out.style.color='#f87171'}}
+/* base64 */
+function b64(enc){const inp=document.getElementById('b6-in').value,out=document.getElementById('b6-out');
+try{out.textContent=enc?btoa(unescape(encodeURIComponent(inp))):decodeURIComponent(escape(atob(inp.trim())));out.style.color=''}
+catch(e){out.textContent='✗ Could not '+(enc?'encode':'decode')+' — check the input.';out.style.color='#f87171'}}
+/* stopwatch + timer */
+let tm={run:false,start:0,elapsed:0,raf:null,mode:'watch',laps:[]};
+function tmFmt(ms){const t=Math.max(0,ms),m=Math.floor(t/60000),s=Math.floor(t%60000/1000),d=Math.floor(t%1000/100);
+return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+d}
+function tmTick(){const now=performance.now();
+if(tm.mode==='watch'){document.getElementById('tm-disp').textContent=tmFmt(tm.elapsed+(tm.run?now-tm.start:0))}
+else{const left=tm.elapsed-(now-tm.start);document.getElementById('tm-disp').textContent=tmFmt(left);
+if(left<=0){tmStop();document.getElementById('tm-disp').textContent='00:00.0';toast('⏰ Time!');if(navigator.vibrate)navigator.vibrate([200,100,200]);return}}
+if(tm.run)tm.raf=requestAnimationFrame(tmTick)}
+function tmToggle(){if(tm.run){tm.elapsed+=performance.now()-tm.start;tmStop()}
+else{tm.mode='watch';tm.run=true;tm.start=performance.now();document.getElementById('tm-btn').textContent='Pause';tmTick()}}
+function tmStop(){tm.run=false;cancelAnimationFrame(tm.raf);document.getElementById('tm-btn').textContent=tm.elapsed?'Resume':'Start'}
+function tmLap(){if(tm.mode!=='watch')return;const t=tm.elapsed+(tm.run?performance.now()-tm.start:0);
+tm.laps.push(tmFmt(t));document.getElementById('tm-laps').textContent=tm.laps.map((l,i)=>'Lap '+(i+1)+'  '+l).join('\n')}
+function tmReset(){tmStop();tm.elapsed=0;tm.laps=[];tm.mode='watch';
+document.getElementById('tm-disp').textContent='00:00.0';document.getElementById('tm-laps').textContent='';document.getElementById('tm-btn').textContent='Start'}
+function tmStartTimer(){const ms=((+document.getElementById('tm-min').value||0)*60+(+document.getElementById('tm-sec').value||0))*1000;
+if(!ms)return toast('Set a time first');tm.mode='timer';tm.elapsed=ms;tm.run=true;tm.start=performance.now();
+document.getElementById('tm-btn').textContent='Pause';tmTick()}
+pwGen();
+</script></body></html>

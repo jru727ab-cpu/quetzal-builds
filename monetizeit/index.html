@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonetizeIt — 20 Micro-SaaS Blueprints | Quetzal Works</title>
+<meta name="description" content="Explore 20 micro-SaaS blueprints with audience, pricing, build steps and a first-dollar path. Free revenue-goal calculator.">
+<meta property="og:title" content="MonetizeIt — 20 Micro-SaaS Blueprints">
+<meta property="og:description" content="Pick a blueprint. Run the numbers. Ship the smallest paid version.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<style>
+*{box-sizing:border-box}body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;margin:0;line-height:1.45}
+header{padding:20px 16px;border-bottom:1px solid #1e293b;background:linear-gradient(135deg,#0f172a,#0A0E17)}
+h1{margin:0;color:#fff;font-size:26px}h1 span{color:#22d3ee}.sub{color:#94a3b8;font-size:13px;margin-top:4px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin-bottom:16px}
+h2{color:#fff;margin:0 0 8px;font-size:18px}.small{font-size:12px;color:#94a3b8}
+label{font-size:12px;color:#94a3b8;display:block;margin-top:10px}
+input,select{width:100%;background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:11px;color:#fff;margin-top:4px;font-size:15px}
+.grid{display:grid;gap:12px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.calc{grid-template-columns:1fr 1fr 1fr}}
+.result{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.35);border-radius:12px;padding:14px;margin-top:14px}
+.result b{color:#67e8f9;font-size:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+button.on{background:#0891b2;border-color:#0891b2}
+.bp{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px}
+.bp h3{margin:0 24px 4px 0;color:#fff;font-size:16px}
+.tag{display:inline-block;background:#1e293b;border-radius:999px;padding:2px 9px;font-size:11px;color:#a5b4fc;margin:2px 2px 2px 0}
+.price{color:#fbbf24;font-weight:800}
+.fav{float:right;background:none;border:none;font-size:20px;padding:0;cursor:pointer;color:#475569}
+.fav.on{color:#fbbf24}
+ol{margin:8px 0;padding-left:20px;font-size:13px;color:#cbd5e1}
+.first{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:10px;font-size:13px;margin-top:10px}
+.first b{color:#fbbf24}
+.teaser{background:linear-gradient(135deg,#164e63,#0f172a);border:1px solid #155e75;border-radius:16px;padding:20px;text-align:center}
+.teaser h2{font-size:22px}.cta{background:#f59e0b;color:#111827;border:none;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:900;cursor:pointer;margin-top:10px}
+footer{text-align:center;color:#64748b;font-size:12px;padding:24px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:12px;font-size:13px;display:none;z-index:9}
+</style></head><body>
+<header><h1>🪶 Monetize<span>It</span></h1><div class="sub">20 micro-SaaS blueprints · audience, price, build steps, first-dollar path · Quetzal Works candidate</div></header>
+<main>
+
+<section class="card"><h2>🧮 Revenue-Goal Calculator <span class="small">(free, always)</span></h2>
+<div class="grid calc">
+<div><label>Monthly revenue goal ($)</label><input id="goal" type="number" value="1000" min="1" oninput="calc()"></div>
+<div><label>Price per customer ($/mo or one-time)</label><input id="price" type="number" value="9" min="1" oninput="calc()"></div>
+<div><label>Visitors / month you can reach</label><input id="traffic" type="number" value="2000" min="1" oninput="calc()"></div>
+</div>
+<div class="result" id="calcOut"></div>
+<p class="small">Rule of thumb: if the conversion you need is under 2%, the goal is a traffic problem. Over 5%, it's a price or offer problem.</p>
+</section>
+
+<section><h2 style="color:#fff">📐 The 20 Blueprints</h2>
+<div class="filters" id="filters"></div>
+<input id="search" placeholder="Search blueprints… (e.g. invoice, reminder, creator)" oninput="render()">
+<div class="grid" id="list" style="margin-top:14px"></div>
+</section>
+
+<section class="teaser" style="margin-top:20px"><h2>🔓 The Full Blueprint Pack</h2>
+<p>All 20 blueprints expanded: landing-page copy angles, pricing ladders, launch checklists, and the exact first 10 customers playbook for each.</p>
+<p><span class="price" style="font-size:22px">$14</span> <span class="small">one-time · candidate price, Drew locks</span></p>
+<button class="cta" onclick="buyPack()">Get the Full Pack</button>
+<p class="small">Free explorer stays free. The pack is depth, not a paywall on the basics.</p></section>
+</main>
+<footer>Quetzal Works · Apps. Games. Tools. News. · Candidate build — nothing locked until Drew locks it.</footer>
+<div id="toast"></div>
+<script>
+// Paid pack link goes here when Drew creates it. Empty = teaser only, no fake checkout.
+const STRIPE_LINK = "https://buy.stripe.com/3cIcN518n0jeePl6B69R60x";
+
+const BLUEPRINTS=[
+{id:1,name:"Invoice Chaser",cat:"Freelancers",idea:"Automatic polite follow-ups for unpaid invoices, escalating tone on a schedule.",aud:"Freelancers & solo agencies",price:"$9/mo",steps:["Form: client, amount, due date","Email templates: gentle → firm → final","Send via user's own email or a mail API","Dashboard: paid / pending / overdue"],first:"Post in one freelancer community: 'I built the thing that chases invoices so you don't have to.' Offer 5 free seats for testimonials."},
+{id:2,name:"Review Requester",cat:"Local Business",idea:"After a job, one tap sends the customer a review request with a direct link.",aud:"Trades, salons, clinics",price:"$12/mo per location",steps:["Business profile + review link","SMS/email template with merge fields","QR code generator for counters","Track requests sent vs reviews gained"],first:"Walk into 3 local shops, set it up free for a week, charge when reviews land."},
+{id:3,name:"Quote Calculator Page",cat:"Local Business",idea:"Embeddable instant-quote calculator for service businesses; captures leads.",aud:"Tree, lawn, cleaning, movers",price:"$19/mo or $49 one-time",steps:["Configurable inputs (size, distance, extras)","Instant estimate range output","Lead capture form to email","Embed snippet for their site"],first:"Build one free for a single trade, screenshot it, sell the template to 10 more in that trade."},
+{id:4,name:"Appointment No-Show Shield",cat:"Local Business",idea:"Reminders + confirm/reschedule links that cut no-shows.",aud:"Barbers, dentists, tutors",price:"$15/mo",steps:["Import or manual appointment entry","Reminder schedule (48h, 24h, 2h)","Confirm / reschedule one-tap links","No-show stats"],first:"One barbershop, free month, measure no-shows before/after, use the number to sell."},
+{id:5,name:"Waitlist Builder",cat:"Creators",idea:"Pre-launch waitlist page with referral queue-jumping.",aud:"Indie makers, course creators",price:"$9/mo",steps:["Landing page builder (headline, image)","Email capture + position counter","Referral link moves you up","Export list CSV"],first:"Launch your own next product on it publicly; sell the tool you used."},
+{id:6,name:"Link-in-Bio Storefront",cat:"Creators",idea:"One page: links, digital products, tip jar, email capture.",aud:"TikTok/IG creators",price:"$6/mo or 5% of sales",steps:["Profile + link blocks","Digital product upload + checkout link","Tip button","Basic click analytics"],first:"Give 10 small creators free pages; charge when they make their first sale through it."},
+{id:7,name:"Content Repurposer",cat:"Creators",idea:"Turn one long post/video transcript into 10 short posts with hooks.",aud:"Creators & coaches",price:"$12/mo",steps:["Paste text or transcript","Template-based slicing (hooks, quotes, threads)","Edit + copy per platform","Save packs"],first:"Repurpose a creator's video free in their comments; sell the pack."},
+{id:8,name:"Habit Streak Groups",cat:"Consumer",idea:"Tiny accountability groups with daily check-ins and streaks.",aud:"Fitness, study, sobriety circles",price:"$4.99/mo group plan",steps:["Create group + invite link","Daily check-in button","Streak + leaderboard","Missed-day nudge"],first:"Run one public 30-day challenge; convert finishers to paid groups."},
+{id:9,name:"Pantry Expiry Tracker",cat:"Consumer",idea:"Scan/enter groceries, get 'use it or lose it' alerts before food expires.",aud:"Families, meal preppers",price:"$3.99/mo",steps:["Add items with expiry dates","Alert schedule","Recipe ideas from expiring items","Waste-saved counter"],first:"Post your own saved-money screenshots in frugal-living groups."},
+{id:10,name:"Pet Care Log",cat:"Consumer",idea:"Vaccines, meds, vet visits, feeding schedule — shared with sitters.",aud:"Pet owners",price:"$4.99/mo",steps:["Pet profiles","Reminder engine","Sitter share link (read-only)","Document vault"],first:"Partner with one local pet sitter; their clients become your users."},
+{id:11,name:"Scope Creep Meter",cat:"Freelancers",idea:"Log every 'quick favor' request; auto-generate a polite change-order invoice.",aud:"Designers, devs, consultants",price:"$9 one-time / $6/mo",steps:["Request log with time estimate","Running total vs contract","Change-order PDF generator","Client-facing summary link"],first:"Share a horror-story thread; link the tool as the fix."},
+{id:12,name:"Client Document Expiry",cat:"Freelancers",idea:"Track licenses, insurance, contracts expiring across clients; alert early.",aud:"Bookkeepers, agencies, brokers",price:"$14/mo",steps:["Client + document registry","Expiry alerts at 60/30/7 days","Renewal checklist","Audit export"],first:"One bookkeeper with 20 clients = instant proof of value."},
+{id:13,name:"Booth & Market Ledger",cat:"Sellers",idea:"Farmers-market / craft-fair sellers track booth fees, sales, best products.",aud:"Market & Etsy sellers",price:"$8/mo",steps:["Event log (fee, travel, sales)","Product margin table","Season summary","Tax-ready export"],first:"Sell at one market yourself; demo it to neighboring booths."},
+{id:14,name:"Chargeback Evidence Kit",cat:"Sellers",idea:"Guided checklist that assembles dispute evidence into one PDF.",aud:"Stripe/Shopify sellers",price:"$19 per kit or $12/mo",steps:["Dispute intake form","Evidence checklist per reason code","PDF assembler","Deadline countdown"],first:"Answer chargeback questions in seller forums with the checklist, link the kit."},
+{id:15,name:"Fee Calculator Suite",cat:"Sellers",idea:"True take-home after Stripe/Gumroad/Etsy fees, side by side.",aud:"Digital product sellers",price:"Free + $9 pro",steps:["Fee tables per platform","Price → net calculator","Break-even volume","Shareable result card"],first:"Free tool ranks/searches well; pro unlocks saved scenarios."},
+{id:16,name:"Prompt Library Vault",cat:"AI Tools",idea:"Save, tag, version and share your best AI prompts with variables.",aud:"AI power users, teams",price:"$7/mo",steps:["Prompt CRUD + tags","{{variable}} fill-in runner","Version history","Share link"],first:"Publish your own 25 best prompts free; sell the vault that holds them."},
+{id:17,name:"AI Spend Tripwire",cat:"AI Tools",idea:"Watch API spend across providers; alert before the bill surprises you.",aud:"Indie AI builders",price:"$9/mo",steps:["Manual or API-key usage import","Daily spend chart","Threshold alerts","Per-project split"],first:"Post a 'my API bill scared me' story with your dashboard screenshot."},
+{id:18,name:"Meeting Cost Clock",cat:"Teams",idea:"Live ticker showing what the meeting costs while it runs.",aud:"Managers, remote teams",price:"$5/user/mo",steps:["Attendees + avg rate input","Live cost ticker + timer","End-of-meeting summary","Shareable shame card"],first:"Free single-meeting version goes viral in manager circles; team plan monetizes."},
+{id:19,name:"Sponsor Promise Tracker",cat:"Creators",idea:"Track brand-deal deliverables, deadlines and payment status in one board.",aud:"Sponsored creators",price:"$11/mo",steps:["Deal pipeline board","Deliverable checklists","Payment due alerts","Rate history"],first:"Offer to organize one mid-size creator's deals free for a month."},
+{id:20,name:"Local Event Board Kit",cat:"Local Business",idea:"White-label community events board a town or venue can run in minutes.",aud:"Venues, towns, churches, gyms",price:"$25/mo per board",steps:["Event submission + approval","Calendar + list views","Embed widget","Weekly digest email"],first:"One venue's board, free for launch month, then rent the slot."}
+];
+
+let favs=JSON.parse(localStorage.getItem('mi_favs')||'[]');
+let filter='All';
+const cats=['All','★ Favorites',...new Set(BLUEPRINTS.map(b=>b.cat))];
+document.getElementById('filters').innerHTML=cats.map(c=>`<button data-c="${c}" onclick="setFilter('${c}')">${c}</button>`).join('');
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function setFilter(c){filter=c;render()}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];localStorage.setItem('mi_favs',JSON.stringify(favs));render()}
+function render(){
+ document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.c===filter));
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const rows=BLUEPRINTS.filter(b=>(filter==='All'||(filter==='★ Favorites'?favs.includes(b.id):b.cat===filter))&&
+  (b.name+' '+b.idea+' '+b.aud+' '+b.cat).toLowerCase().includes(q));
+ document.getElementById('list').innerHTML=rows.length?rows.map(b=>`
+ <article class="bp"><button class="fav ${favs.includes(b.id)?'on':''}" onclick="toggleFav(${b.id})" title="Favorite">★</button>
+ <h3>${b.id}. ${b.name}</h3><span class="tag">${b.cat}</span><span class="tag">${b.aud}</span>
+ <p style="font-size:14px">${b.idea}</p><p class="small">Price: <span class="price">${b.price}</span></p>
+ <ol>${b.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ <div class="first"><b>First dollar:</b> ${b.first}</div></article>`).join('')
+ :'<p class="small">No blueprints match. Clear the search or pick another category.</p>';
+}
+function calc(){
+ const goal=+document.getElementById('goal').value||0,price=+document.getElementById('price').value||1,traffic=+document.getElementById('traffic').value||1;
+ const customers=Math.ceil(goal/price),conv=(customers/traffic*100);
+ document.getElementById('calcOut').innerHTML=
+ `You need <b>${customers.toLocaleString()}</b> paying customers at $${price} to hit $${goal.toLocaleString()}/mo.<br>
+ <span class="small">At ${traffic.toLocaleString()} visitors/mo that's a <b style="font-size:14px">${conv.toFixed(2)}%</b> conversion rate — ${conv<2?'healthy, go get traffic':conv<5?'ambitious but possible with a warm audience':'too high for cold traffic: raise price or lower the goal'}.</span>`;
+}
+function buyPack(){
+ if(!STRIPE_LINK)return toast('Full pack not on sale yet — candidate build, Drew locks price + link first.');
+ window.open(STRIPE_LINK,'_blank','noopener,noreferrer');
+}
+render();calc();
+</script></body></html>

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroNavigator — Ambient Focus &amp; Wellness Hub | Quetzal Works</title>
+<meta name="description" content="NeuroNavigator is a calm, private focus hub: guided breathing patterns, focus sessions, a simple mood log, and generated ambient tones. No account, works offline in your browser.">
+<meta property="og:title" content="NeuroNavigator — Ambient Focus &amp; Wellness Hub">
+<meta property="og:description" content="Breathe, focus, log your mood, and play generated ambient tones. Private, local-first, no sign-up.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%232dd4bf'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%230b1220'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--card2:#16223c;--line:#24314f;--text:#e8eefc;--muted:#9fb0d0;--accent:#2dd4bf;--accent2:#818cf8;--warn:#fbbf24;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#1e2a4a 0%,var(--bg) 55%);color:var(--text);line-height:1.5}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;padding:28px 8px 8px}
+.badge{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:.35em 0 .15em;line-height:1.05}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);max-width:640px;margin:0 auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 6px}
+nav a{text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;color:var(--text);font-size:.92rem}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2{margin:0 0 4px;font-size:1.25rem}.card p{color:var(--muted);margin:.2em 0 1em;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#04201b;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:#04201b;border-color:var(--accent);font-weight:700}
+label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0d1628;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.circleWrap{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}
+.circle{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#99f6e4,var(--accent) 45%,#0f766e);display:flex;align-items:center;justify-content:center;text-align:center;color:#04201b;font-weight:800;transform:scale(.72);transition:transform 1s linear;box-shadow:0 0 60px rgba(45,212,191,.35)}
+.phase{font-size:1.15rem;text-transform:capitalize}.count{font-size:2rem;line-height:1}
+.bigTimer{font-size:clamp(2.6rem,10vw,4rem);font-weight:800;text-align:center;letter-spacing:.03em;margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:#0d1628;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.4rem}.stat span{color:var(--muted);font-size:.85rem}
+ul.log{list-style:none;padding:0;margin:12px 0 0;max-height:260px;overflow:auto}
+ul.log li{border-top:1px solid var(--line);padding:10px 2px;font-size:.93rem}
+ul.log small{color:var(--muted);display:block}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.moodBtn{font-size:1.5rem;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.moodBtn[aria-pressed="true"]{border-color:var(--accent);background:#123a36}
+.pro{border-color:#3b4a73;background:linear-gradient(135deg,#172554,#111a2e)}
+.price{font-size:2rem;font-weight:800}.price small{font-size:.9rem;color:var(--muted);font-weight:400}
+footer{color:var(--muted);text-align:center;font-size:.88rem;margin-top:28px}
+.notice{background:#0d1628;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">Quetzal Works · Candidate</span>
+  <h1>Neuro<span>Navigator</span></h1>
+  <p class="sub">A calm corner for focus and everyday wellness — breathing patterns, timed focus sessions, a private mood log, and ambient tones generated live in your browser. No account. Your data stays on this device.</p>
+  <nav aria-label="Sections">
+    <a href="#breathe">Breathe</a><a href="#focus">Focus</a><a href="#mood">Mood</a><a href="#sound">Ambient Sound</a><a href="#data">Your Data</a><a href="#pro">Pro</a>
+  </nav>
+</header>
+
+<main class="grid">
+  <!-- BREATHING -->
+  <section class="card" id="breathe" aria-labelledby="breatheH">
+    <h2 id="breatheH">🌬️ Breathing Timer</h2>
+    <p>Follow the circle. Pick a pattern, press start, and breathe at a comfortable pace. Stop anytime.</p>
+    <div class="row" role="group" aria-label="Breathing pattern">
+      <button class="chip patternBtn" data-pattern="box" aria-pressed="true">Box 4-4-4-4</button>
+      <button class="chip patternBtn" data-pattern="478" aria-pressed="false">4-7-8</button>
+      <button class="chip patternBtn" data-pattern="coherent" aria-pressed="false">Coherent 5-5</button>
+    </div>
+    <div class="circleWrap">
+      <div class="circle" id="breathCircle"><div><div class="phase" id="phaseLabel">Ready</div><div class="count" id="phaseCount">–</div></div></div>
+      <p aria-live="polite">Cycles completed: <strong id="cycleCount">0</strong></p>
+    </div>
+    <div class="row">
+      <button class="btn" id="breathStart">Start breathing</button>
+      <button class="btn secondary" id="breathStop" disabled>Stop</button>
+      <button class="btn secondary" id="breathReset">Reset cycles</button>
+    </div>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="card" id="focus" aria-labelledby="focusH">
+    <h2 id="focusH">🎯 Focus Sessions</h2>
+    <p>Choose a length, work on one thing, and log it when you finish. Short and finished beats long and abandoned.</p>
+    <div class="row" role="group" aria-label="Focus duration">
+      <button class="chip durBtn" data-min="10" aria-pressed="false">10 min</button>
+      <button class="chip durBtn" data-min="25" aria-pressed="true">25 min</button>
+      <button class="chip durBtn" data-min="50" aria-pressed="false">50 min</button>
+    </div>
+    <label for="customMin">Or custom minutes (1–480)</label>
+    <div class="row"><input id="customMin" type="number" min="1" max="480" placeholder="e.g. 15" style="flex:1"><button class="btn secondary" id="customSet">Set custom</button></div>
+    <label for="focusLabel">What are you focusing on? (optional)</label>
+    <input id="focusLabel" type="text" maxlength="80" placeholder="e.g. Writing, studying, inbox zero">
+    <div class="bigTimer" id="focusTimer" aria-live="polite">25:00</div>
+    <div class="row">
+      <button class="btn" id="focusStart">Start focus</button>
+      <button class="btn secondary" id="focusPause" disabled>Pause</button>
+      <button class="btn secondary" id="focusFinish" disabled>Finish &amp; log</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="todayMin">0</b><span>focus minutes today</span></div>
+      <div class="stat"><b id="allMin">0</b><span>focus minutes all-time</span></div>
+    </div>
+    <ul class="log" id="focusLog"></ul>
+  </section>
+
+  <!-- MOOD -->
+  <section class="card" id="mood" aria-labelledby="moodH">
+    <h2 id="moodH">📓 Mood Log</h2>
+    <p>A quick check-in for your own reflection. This is a personal journal, not a medical tool.</p>
+    <label>How does today feel?</label>
+    <div class="moods" id="moodPick" role="group" aria-label="Pick a mood"></div>
+    <label for="moodScale">Mood scale: <strong id="moodScaleVal">6</strong> / 10</label>
+    <input id="moodScale" type="range" min="1" max="10" step="1" value="6">
+    <label for="moodNote">Note (optional)</label>
+    <textarea id="moodNote" rows="2" maxlength="280" placeholder="What shaped today? Sleep, work, a win, a rough patch…"></textarea>
+    <p style="margin-top:14px"><button class="btn" id="moodSave">Save check-in</button></p>
+    <div class="notice" id="moodTrend">No check-ins yet. Your last-7-days trend will appear here.</div>
+    <ul class="log" id="moodLog"></ul>
+  </section>
+
+  <!-- AMBIENT -->
+  <section class="card" id="sound" aria-labelledby="soundH">
+    <h2 id="soundH">🎧 Ambient Tones</h2>
+    <p>Generated live with the Web Audio API — no audio files, nothing to download. Use headphones at a comfortable volume.</p>
+    <div class="row" role="group" aria-label="Ambient sound">
+      <button class="chip soundBtn" data-sound="rain" aria-pressed="true">🌧️ Rain-like noise</button>
+      <button class="chip soundBtn" data-sound="ocean" aria-pressed="false">🌊 Ocean swell</button>
+      <button class="chip soundBtn" data-sound="hum" aria-pressed="false">🎵 Focus hum</button>
+    </div>
+    <label for="volume">Volume: <strong id="volumeVal">40%</strong></label>
+    <input id="volume" type="range" min="0" max="100" value="40">
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="soundStart">Play ambient</button>
+      <button class="btn secondary" id="soundStop" disabled>Stop</button>
+    </div>
+    <p id="soundStatus" aria-live="polite">Stopped.</p>
+  </section>
+
+  <!-- DATA -->
+  <section class="card wide" id="data" aria-labelledby="dataH">
+    <h2 id="dataH">💾 Your Data</h2>
+    <p>Focus sessions, mood check-ins, and settings are stored only in this browser (localStorage). Export a backup or move to another device with JSON.</p>
+    <div class="row">
+      <button class="btn secondary" id="exportBtn">Export JSON</button>
+      <label class="btn secondary" for="importFile" style="margin:0;cursor:pointer">Import JSON</label>
+      <input class="sr" id="importFile" type="file" accept="application/json,.json">
+      <button class="btn secondary" id="clearBtn">Clear all local data</button>
+    </div>
+    <p id="dataStatus" aria-live="polite"></p>
+  </section>
+
+  <!-- PRO -->
+  <section class="card wide pro" id="pro" aria-labelledby="proH">
+    <h2 id="proH">⭐ NeuroNavigator Pro — Coming Soon</h2>
+    <p>The free hub above is complete and usable today. Pro is planned, not on sale yet — we will not take payment for features that do not exist.</p>
+    <p class="price">$4.99 <small>planned one-time price</small></p>
+    <ul>
+      <li>Extra breathing patterns and custom pattern builder</li>
+      <li>Focus streaks, weekly reviews, and richer mood trend charts</li>
+      <li>More generated soundscapes and saved sound mixes</li>
+    </ul>
+    <button class="btn" id="proBtn" disabled>Pro not on sale yet — coming soon</button>
+    <p id="proStatus" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <p>NeuroNavigator is a Quetzal Works candidate for focus and everyday wellness routines. It does not diagnose, treat, or prevent any condition. If you are struggling, please reach out to a trusted person or a qualified professional in your area.</p>
+  <p>Built as a single self-contained page · Works offline after load · Your logs never leave this device unless you export them.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+const STRIPE_LINK = ""; // Pro is not on sale yet. Add a real payment link only when Pro features exist.
+const LS_KEY = "neuronavigator.v1";
+const $ = id => document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||"{}");return{focus:Array.isArray(d.focus)?d.focus:[],mood:Array.isArray(d.mood)?d.mood:[],settings:d.settings||{}};}catch(e){return{focus:[],mood:[],settings:{}};}}
+let store = load();
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}}
+function fmtDate(ts){return new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
+function isToday(ts){const a=new Date(ts),b=new Date();return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+
+/* ---------- Breathing ---------- */
+const PATTERNS={
+  box:[["inhale",4,1],["hold",4,1],["exhale",4,.72],["hold",4,.72]],
+  "478":[["inhale",4,1],["hold",7,1],["exhale",8,.72]],
+  coherent:[["inhale",5,1],["exhale",5,.72]]
+};
+let patternName = store.settings.pattern || "box";
+let breathTimer=null, breathPhase=0, breathLeft=0, cycles=0;
+function setPattern(name){
+  patternName=name; store.settings.pattern=name; save();
+  document.querySelectorAll(".patternBtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pattern===name)));
+}
+document.querySelectorAll(".patternBtn").forEach(b=>b.addEventListener("click",()=>{stopBreath();setPattern(b.dataset.pattern);}));
+function breathStep(){
+  const phases=PATTERNS[patternName];
+  if(breathLeft<=0){
+    const [label,secs,scale]=phases[breathPhase];
+    $("phaseLabel").textContent=label;
+    const circle=$("breathCircle");
+    circle.style.transitionDuration=secs+"s";
+    circle.style.transform="scale("+scale+")";
+    breathLeft=secs;
+  }
+  $("phaseCount").textContent=breathLeft;
+  breathLeft--;
+  if(breathLeft<0){
+    breathPhase++;
+    if(breathPhase>=phases.length){breathPhase=0;cycles++;$("cycleCount").textContent=cycles;}
+  }
+}
+function startBreath(){
+  if(breathTimer)return;
+  breathPhase=0;breathLeft=0;
+  $("breathStart").disabled=true;$("breathStop").disabled=false;
+  breathStep(); breathTimer=setInterval(breathStep,1000);
+}
+function stopBreath(){
+  if(breathTimer)clearInterval(breathTimer); breathTimer=null;
+  $("breathStart").disabled=false;$("breathStop").disabled=true;
+  $("phaseLabel").textContent="Ready";$("phaseCount").textContent="–";
+  $("breathCircle").style.transitionDuration="1s";$("breathCircle").style.transform="scale(.72)";
+}
+$("breathStart").addEventListener("click",startBreath);
+$("breathStop").addEventListener("click",stopBreath);
+$("breathReset").addEventListener("click",()=>{cycles=0;$("cycleCount").textContent="0";});
+setPattern(PATTERNS[patternName]?patternName:"box");
+
+/* ---------- Focus ---------- */
+let focusMinutes = Number(store.settings.focusMinutes)||25;
+let focusTotalSec = focusMinutes*60, focusLeftSec = focusTotalSec, focusTimer=null, focusStartedAt=null;
+function renderFocusTime(){
+  const m=Math.floor(focusLeftSec/60), s=focusLeftSec%60;
+  $("focusTimer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function setDuration(min){
+  min=Math.max(1,Math.min(480,Math.round(min)||25));
+  focusMinutes=min; focusTotalSec=min*60; focusLeftSec=focusTotalSec;
+  store.settings.focusMinutes=min; save(); renderFocusTime();
+  document.querySelectorAll(".durBtn").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.min)===min)));
+}
+document.querySelectorAll(".durBtn").forEach(b=>b.addEventListener("click",()=>{if(!focusTimer)setDuration(Number(b.dataset.min));}));
+$("customSet").addEventListener("click",()=>{if(!focusTimer)setDuration(Number($("customMin").value));});
+function renderFocusLog(){
+  const today=store.focus.filter(f=>isToday(f.ts)).reduce((a,f)=>a+f.minutes,0);
+  const all=store.focus.reduce((a,f)=>a+f.minutes,0);
+  $("todayMin").textContent=today; $("allMin").textContent=all;
+  $("focusLog").innerHTML=store.focus.slice().reverse().slice(0,20).map(f=>
+    "<li><strong>"+esc(f.minutes)+" min</strong>"+(f.label?" — "+esc(f.label):"")+"<small>"+esc(fmtDate(f.ts))+"</small></li>"
+  ).join("")||"<li>No sessions logged yet.</li>";
+}
+function finishFocus(completed){
+  if(focusTimer)clearInterval(focusTimer); focusTimer=null;
+  const elapsedMin=Math.max(0,Math.round((focusTotalSec-focusLeftSec)/60));
+  const minutes=completed?focusMinutes:elapsedMin;
+  if(minutes>0){
+    store.focus.push({ts:Date.now(),minutes:minutes,label:$("focusLabel").value.trim().slice(0,80)});
+    save(); renderFocusLog();
+  }
+  $("focusStart").disabled=false;$("focusStart").textContent="Start focus";
+  $("focusPause").disabled=true;$("focusFinish").disabled=true;
+  focusLeftSec=focusTotalSec; renderFocusTime();
+}
+$("focusStart").addEventListener("click",()=>{
+  if(focusTimer)return;
+  focusStartedAt=Date.now();
+  $("focusStart").disabled=true;$("focusPause").disabled=false;$("focusFinish").disabled=false;
+  focusTimer=setInterval(()=>{
+    focusLeftSec--;
+    if(focusLeftSec<=0){focusLeftSec=0;renderFocusTime();finishFocus(true);return;}
+    renderFocusTime();
+  },1000);
+});
+$("focusPause").addEventListener("click",()=>{
+  if(focusTimer){clearInterval(focusTimer);focusTimer=null;$("focusStart").disabled=false;$("focusStart").textContent="Resume focus";$("focusPause").disabled=true;}
+});
+$("focusFinish").addEventListener("click",()=>finishFocus(false));
+setDuration(focusMinutes); renderFocusLog();
+
+/* ---------- Mood ---------- */
+const MOODS=["😖","😕","😐","🙂","😊","🤩"];
+let pickedMood = store.settings.mood || "🙂";
+$("moodPick").innerHTML=MOODS.map(m=>'<button class="moodBtn" data-mood="'+esc(m)+'" aria-pressed="'+String(m===pickedMood)+'" aria-label="Mood '+esc(m)+'">'+esc(m)+"</button>").join("");
+document.querySelectorAll(".moodBtn").forEach(b=>b.addEventListener("click",()=>{
+  pickedMood=b.dataset.mood; store.settings.mood=pickedMood; save();
+  document.querySelectorAll(".moodBtn").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mood===pickedMood)));
+}));
+$("moodScale").addEventListener("input",e=>{$("moodScaleVal").textContent=e.target.value;});
+function renderMood(){
+  const cutoff=Date.now()-7*24*60*60*1000;
+  const recent=store.mood.filter(m=>m.ts>=cutoff).slice().sort((a,b)=>b.ts-a.ts);
+  $("moodLog").innerHTML=recent.map(m=>
+    "<li>"+esc(m.emoji)+" <strong>"+esc(m.scale)+"/10</strong>"+(m.note?" — "+esc(m.note):"")+"<small>"+esc(fmtDate(m.ts))+"</small></li>"
+  ).join("")||"<li>No check-ins in the last 7 days.</li>";
+  if(!recent.length){$("moodTrend").textContent="No check-ins yet. Your last-7-days trend will appear here.";return;}
+  const avg=recent.reduce((a,m)=>a+Number(m.scale||0),0)/recent.length;
+  const sorted=recent.slice().sort((a,b)=>a.ts-b.ts);
+  const half=Math.max(1,Math.floor(sorted.length/2));
+  const first=sorted.slice(0,half).reduce((a,m)=>a+Number(m.scale),0)/half;
+  const lastArr=sorted.slice(-half);
+  const last=lastArr.reduce((a,m)=>a+Number(m.scale),0)/lastArr.length;
+  const dir=sorted.length<2?"Add another check-in to see a direction.":(last>first+0.4?"Trending up ↑":(last<first-0.4?"Trending down ↓":"Holding steady →"));
+  $("moodTrend").textContent="Last 7 days: "+recent.length+" check-in(s), average "+avg.toFixed(1)+"/10. "+dir;
+}
+$("moodSave").addEventListener("click",()=>{
+  store.mood.push({ts:Date.now(),emoji:pickedMood,scale:Number($("moodScale").value),note:$("moodNote").value.trim().slice(0,280)});
+  save(); $("moodNote").value=""; renderMood();
+});
+renderMood();
+
+/* ---------- Ambient audio (generated only) ---------- */
+let audioCtx=null, masterGain=null, audioNodes=[], soundName=store.settings.sound||"rain";
+function setSound(name){
+  soundName=name; store.settings.sound=name; save();
+  document.querySelectorAll(".soundBtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sound===name)));
+}
+document.querySelectorAll(".soundBtn").forEach(b=>b.addEventListener("click",()=>{
+  const wasPlaying=!!audioCtx; stopSound(); setSound(b.dataset.sound);
+  if(wasPlaying)startSound();
+}));
+$("volume").addEventListener("input",e=>{
+  $("volumeVal").textContent=e.target.value+"%";
+  store.settings.volume=Number(e.target.value); save();
+  if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(Number(e.target.value)/100*0.6,audioCtx.currentTime,0.05);
+});
+if(store.settings.volume!=null){$("volume").value=store.settings.volume;$("volumeVal").textContent=store.settings.volume+"%";}
+setSound(["rain","ocean","hum"].includes(soundName)?soundName:"rain");
+
+function noiseBuffer(ctx){
+  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const data=buf.getChannelData(0); let last=0;
+  for(let i=0;i<data.length;i++){const white=Math.random()*2-1; last=(last+0.02*white)/1.02; data[i]=last*3.2;}
+  return buf;
+}
+function startSound(){
+  if(audioCtx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){$("soundStatus").textContent="Web Audio is not supported in this browser.";return;}
+  audioCtx=new AC();
+  masterGain=audioCtx.createGain();
+  masterGain.gain.value=Number($("volume").value)/100*0.6;
+  masterGain.connect(audioCtx.destination);
+  audioNodes=[];
+  if(soundName==="rain"||soundName==="ocean"){
+    const src=audioCtx.createBufferSource(); src.buffer=noiseBuffer(audioCtx); src.loop=true;
+    const filter=audioCtx.createBiquadFilter(); filter.type="lowpass";
+    filter.frequency.value=soundName==="rain"?1400:500;
+    const g=audioCtx.createGain(); g.gain.value=soundName==="rain"?0.9:0.7;
+    src.connect(filter); filter.connect(g); g.connect(masterGain); src.start();
+    audioNodes.push(src);
+    if(soundName==="ocean"){
+      const lfo=audioCtx.createOscillator(); lfo.frequency.value=0.08;
+      const lfoGain=audioCtx.createGain(); lfoGain.gain.value=0.35;
+      lfo.connect(lfoGain); lfoGain.connect(g.gain); lfo.start(); audioNodes.push(lfo);
+      const lfo2=audioCtx.createOscillator(); lfo2.frequency.value=0.05;
+      const lfo2Gain=audioCtx.createGain(); lfo2Gain.gain.value=220;
+      lfo2.connect(lfo2Gain); lfo2Gain.connect(filter.frequency); lfo2.start(); audioNodes.push(lfo2);
+    }
+  }else{
+    // Focus hum: two gentle oscillators a few Hz apart (binaural-ish; no effect claims)
+    [196,200].forEach(freq=>{
+      const osc=audioCtx.createOscillator(); osc.type="sine"; osc.frequency.value=freq;
+      const g=audioCtx.createGain(); g.gain.value=0.16;
+      osc.connect(g); g.connect(masterGain); osc.start(); audioNodes.push(osc);
+    });
+    const pad=audioCtx.createOscillator(); pad.type="triangle"; pad.frequency.value=98;
+    const padGain=audioCtx.createGain(); padGain.gain.value=0.05;
+    pad.connect(padGain); padGain.connect(masterGain); pad.start(); audioNodes.push(pad);
+  }
+  $("soundStart").disabled=true;$("soundStop").disabled=false;
+  $("soundStatus").textContent="Playing: "+soundName+" (generated live).";
+}
+function stopSound(){
+  audioNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  audioNodes=[];
+  if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null;masterGain=null;}
+  $("soundStart").disabled=false;$("soundStop").disabled=true;
+  $("soundStatus").textContent="Stopped.";
+}
+$("soundStart").addEventListener("click",startSound);
+$("soundStop").addEventListener("click",stopSound);
+
+/* ---------- Export / Import / Clear ---------- */
+$("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="neuronavigator-export.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $("dataStatus").textContent="Exported your local data as JSON.";
+});
+$("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file)return;
+  file.text().then(text=>{
+    const d=JSON.parse(text);
+    if(!d||typeof d!=="object")throw new Error("bad file");
+    store={focus:Array.isArray(d.focus)?d.focus:[],mood:Array.isArray(d.mood)?d.mood:[],settings:d.settings||{}};
+    save(); renderFocusLog(); renderMood();
+    $("dataStatus").textContent="Import complete: "+store.focus.length+" focus session(s), "+store.mood.length+" mood check-in(s).";
+  }).catch(()=>{$("dataStatus").textContent="Import failed — that file was not valid NeuroNavigator JSON.";});
+  e.target.value="";
+});
+$("clearBtn").addEventListener("click",()=>{
+  if(!confirm("Clear all NeuroNavigator data stored in this browser?"))return;
+  store={focus:[],mood:[],settings:{}}; save(); renderFocusLog(); renderMood();
+  $("dataStatus").textContent="Local data cleared.";
+});
+
+/* ---------- Pro (honest, not on sale) ---------- */
+if(STRIPE_LINK){
+  const btn=$("proBtn"); btn.disabled=false; btn.textContent="Get Pro — $4.99";
+  btn.addEventListener("click",()=>{window.location.href=STRIPE_LINK;});
+}else{
+  $("proStatus").textContent="Pro is in development and not on sale yet. The free hub above is fully usable today.";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydra FileCenter — Agent Hub Dashboard | Quetzal Works</title>
+<meta name="description" content="Hydra FileCenter is a free, private agent hub dashboard: track agents, queue tasks, index your file cabinet, and see status at a glance. Everything stays in your browser.">
+<meta property="og:title" content="Hydra FileCenter — Agent Hub Dashboard">
+<meta property="og:description" content="Track agents, queue tasks, and index files from one dark, mobile-first dashboard. Free, private, and stored only in your browser.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARklEQVR4nGPg5hf5P5CYYdQBow4YdQAhBbpX9qNgaqsfdcCoA0YdQLIDSMWjDhh+DhjwRDjqgFEHjDwH0BqPOmDUAaMOAAC7RMisBo9eGQAAAABJRU5ErkJggg==">
+<style>
+:root{
+  --bg:#0b0f14; --panel:#121922; --panel2:#171f2b; --line:#243142;
+  --text:#e8eef5; --muted:#9fb0c3; --accent:#2dd4bf; --accent2:#38bdf8;
+  --warn:#fbbf24; --bad:#fb7185; --good:#34d399; --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#12303a 0,transparent 60%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+a{color:var(--accent2)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 48px}
+header{padding:22px 4px 8px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--accent);font-weight:700}
+h1{margin:.25rem 0 .35rem;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.08}
+.sub{color:var(--muted);max-width:62ch;margin:0}
+.badge{display:inline-block;margin-top:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;
+  color:var(--muted);font-size:.8rem;background:rgba(255,255,255,.03)}
+.grid{display:grid;gap:14px;margin-top:16px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.stats{grid-template-columns:repeat(4,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h2{margin:0 0 4px;font-size:1.12rem}
+.card p.hint{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.stat{text-align:left}
+.stat .num{font-size:2rem;font-weight:800;line-height:1}
+.stat .lbl{color:var(--muted);font-size:.85rem;margin-top:4px}
+form{display:grid;gap:9px;margin-bottom:14px}
+@media(min-width:560px){form.cols{grid-template-columns:1fr 1fr}form.cols .wide{grid-column:1/-1}}
+label{font-size:.82rem;color:var(--muted);display:grid;gap:4px}
+input,select,textarea{width:100%;background:#0d141d;color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:10px 11px;font:inherit;font-size:.95rem}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:#1b2736;color:var(--text);padding:9px 13px;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#04211c;border-color:transparent}
+button.ghost{background:transparent;color:var(--muted);font-weight:500;padding:6px 9px;font-size:.85rem}
+button:disabled{opacity:.55;cursor:not-allowed}
+.list{display:grid;gap:10px}
+.item{background:#0d141d;border:1px solid var(--line);border-radius:12px;padding:12px}
+.item h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700;border:1px solid var(--line)}
+.pill.idle{color:var(--muted)} .pill.working{color:var(--accent2)} .pill.blocked{color:var(--bad)}
+.pill.done{color:var(--good)} .pill.queued{color:var(--warn)} .pill.active{color:var(--accent2)}
+.pill.high{color:var(--bad)} .pill.medium{color:var(--warn)} .pill.low{color:var(--muted)}
+.tag{display:inline-block;padding:1px 8px;margin:2px 4px 0 0;border-radius:999px;background:#16222f;
+  border:1px solid var(--line);font-size:.76rem;color:var(--accent)}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:.92rem}
+.toolbar{display:grid;gap:9px;margin-bottom:12px}
+@media(min-width:560px){.toolbar{grid-template-columns:2fr 1fr}}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.9rem}
+.log li{border-left:3px solid var(--accent);padding:2px 0 2px 10px;color:var(--muted);overflow-wrap:anywhere}
+.log time{display:block;font-size:.75rem;color:#71849a}
+.pro{border-color:#2c4a44;background:linear-gradient(180deg,#12251f,var(--panel))}
+.price{font-size:1.6rem;font-weight:800}
+.notice{font-size:.88rem;color:var(--muted)}
+.msg{min-height:1.2em;font-size:.9rem;color:var(--accent)}
+.msg.err{color:var(--bad)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Quetzal Works</div>
+    <h1>Hydra FileCenter</h1>
+    <p class="sub">One head for every agent, task, and file. Track who's working, what's queued,
+    and where things live — privately, right in your browser. No account, no upload, no tracking.</p>
+    <span class="badge">Free &middot; Private by design &middot; Candidate build</span>
+  </header>
+
+  <section class="grid stats" aria-label="Status board">
+    <div class="card stat"><div class="num" id="statAgents">0</div><div class="lbl">Agents</div></div>
+    <div class="card stat"><div class="num" id="statWorking">0</div><div class="lbl">Working now</div></div>
+    <div class="card stat"><div class="num" id="statQueued">0</div><div class="lbl">Tasks queued / active</div></div>
+    <div class="card stat"><div class="num" id="statFiles">0</div><div class="lbl">Files indexed</div></div>
+  </section>
+
+  <div class="grid two">
+    <section class="card" aria-labelledby="agentsH">
+      <h2 id="agentsH">Agents</h2>
+      <p class="hint">Add or edit the agents on your crew and keep their status honest.</p>
+      <form id="agentForm" class="cols">
+        <input type="hidden" id="agentId">
+        <label>Name<input id="agentName" maxlength="60" required placeholder="e.g. Scout"></label>
+        <label>Role<input id="agentRole" maxlength="80" placeholder="e.g. Research"></label>
+        <label class="wide">Status
+          <select id="agentStatus">
+            <option value="idle">Idle</option><option value="working">Working</option>
+            <option value="blocked">Blocked</option><option value="done">Done</option>
+          </select>
+        </label>
+        <div class="row wide">
+          <button class="primary" type="submit" id="agentSubmit">Add agent</button>
+          <button class="ghost" type="button" id="agentCancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="list" id="agentList"></div>
+    </section>
+
+    <section class="card" aria-labelledby="tasksH">
+      <h2 id="tasksH">Task queue</h2>
+      <p class="hint">Queue work, assign it, and move it queued &rarr; active &rarr; done.</p>
+      <form id="taskForm" class="cols">
+        <label class="wide">Task<input id="taskTitle" maxlength="120" required placeholder="What needs doing?"></label>
+        <label>Assign to<select id="taskAgent"></select></label>
+        <label>Priority
+          <select id="taskPriority">
+            <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+          </select>
+        </label>
+        <div class="row wide"><button class="primary" type="submit">Add task</button></div>
+      </form>
+      <div class="list" id="taskList"></div>
+    </section>
+  </div>
+
+  <div class="grid two">
+    <section class="card" aria-labelledby="filesH">
+      <h2 id="filesH">File cabinet</h2>
+      <p class="hint">An index of your files — name, type, tags, and notes only. File contents never leave your device; nothing is uploaded.</p>
+      <form id="fileForm" class="cols">
+        <label>Name<input id="fileName" maxlength="120" required placeholder="e.g. launch-notes.pdf"></label>
+        <label>Type<input id="fileType" maxlength="40" placeholder="e.g. PDF, image, sheet"></label>
+        <label class="wide">Tags (comma separated)<input id="fileTags" maxlength="160" placeholder="launch, finance, draft"></label>
+        <label class="wide">Notes<textarea id="fileNotes" maxlength="500" placeholder="Where it lives, what it's for..."></textarea></label>
+        <div class="row wide"><button class="primary" type="submit">Add to cabinet</button></div>
+      </form>
+      <div class="toolbar">
+        <label><span class="sr">Search files</span><input id="fileSearch" type="search" placeholder="Search name, type, tags, notes..."></label>
+        <label><span class="sr">Filter by tag</span><select id="fileTagFilter"><option value="">All tags</option></select></label>
+      </div>
+      <div class="list" id="fileList"></div>
+    </section>
+
+    <div class="grid" style="margin-top:0;align-content:start">
+      <section class="card" aria-labelledby="boardH">
+        <h2 id="boardH">Status board</h2>
+        <p class="hint" id="boardSummary"></p>
+        <h3 style="margin:0 0 8px;font-size:.95rem">Recent activity</h3>
+        <ul class="log" id="activityLog"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="dataH">
+        <h2 id="dataH">Your data</h2>
+        <p class="hint">Everything is stored only in this browser (localStorage). Export a backup JSON, or import one to restore or move devices.</p>
+        <div class="row">
+          <button id="exportBtn" type="button">Export JSON</button>
+          <button id="importBtn" type="button">Import JSON</button>
+          <input class="sr" type="file" id="importFile" accept="application/json,.json">
+        </div>
+        <p class="msg" id="dataMsg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card pro" aria-labelledby="proH">
+        <h2 id="proH">Hydra FileCenter Pro</h2>
+        <p class="hint">Planned extras: multiple cabinets, saved views, and richer activity history.</p>
+        <div class="price">$4.99 <span class="notice">one-time, planned</span></div>
+        <div class="row"><button id="proBtn" type="button" disabled>Pro — not on sale yet</button></div>
+        <p class="notice">Coming soon. Pro isn't for sale until the extra features actually exist — no empty checkout, no fake buy button. The free version above is fully usable today.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>Hydra FileCenter &middot; Quetzal Works &middot; Your data never leaves this browser.</footer>
+</div>
+
+<script>
+"use strict";
+/* Pro checkout link. Empty = not on sale yet; the button stays honestly disabled. */
+const STRIPE_LINK = "";
+const STORE_KEY = "hydra-filecenter-v1";
+const AGENT_STATUSES = ["idle", "working", "blocked", "done"];
+const TASK_STATUSES = ["queued", "active", "done"];
+const PRIORITIES = ["low", "medium", "high"];
+
+function uid() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+}
+function esc(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function cleanStr(v, max) {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+function seed() {
+  var a1 = uid(), a2 = uid(), a3 = uid();
+  return {
+    agents: [
+      { id: a1, name: "Scout", role: "Research & recon", status: "working" },
+      { id: a2, name: "Forge", role: "Builds & fixes", status: "idle" },
+      { id: a3, name: "Ledger", role: "Records & review", status: "blocked" }
+    ],
+    tasks: [
+      { id: uid(), title: "Survey this week's top requests", agentId: a1, priority: "high", status: "active" },
+      { id: uid(), title: "Draft the next build candidate", agentId: a2, priority: "medium", status: "queued" },
+      { id: uid(), title: "Reconcile last week's records", agentId: a3, priority: "low", status: "queued" }
+    ],
+    files: [
+      { id: uid(), name: "launch-notes.pdf", type: "PDF", tags: ["launch", "draft"], notes: "Example entry — replace with your real files." },
+      { id: uid(), name: "crew-roster.csv", type: "Sheet", tags: ["crew"], notes: "Who does what, at a glance." }
+    ],
+    activity: [{ id: uid(), text: "Welcome to Hydra FileCenter — example crew loaded. Make it yours.", at: Date.now() }]
+  };
+}
+function validate(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  if (!Array.isArray(data.agents) || !Array.isArray(data.tasks) || !Array.isArray(data.files)) return null;
+  var agents = [], tasks = [], files = [], activity = [], i, x;
+  for (i = 0; i < Math.min(data.agents.length, 500); i++) {
+    x = data.agents[i]; if (!x || typeof x !== "object") continue;
+    var name = cleanStr(x.name, 60); if (!name) continue;
+    agents.push({ id: cleanStr(x.id, 64) || uid(), name: name, role: cleanStr(x.role, 80),
+      status: AGENT_STATUSES.indexOf(x.status) >= 0 ? x.status : "idle" });
+  }
+  for (i = 0; i < Math.min(data.tasks.length, 2000); i++) {
+    x = data.tasks[i]; if (!x || typeof x !== "object") continue;
+    var title = cleanStr(x.title, 120); if (!title) continue;
+    tasks.push({ id: cleanStr(x.id, 64) || uid(), title: title, agentId: cleanStr(x.agentId, 64),
+      priority: PRIORITIES.indexOf(x.priority) >= 0 ? x.priority : "medium",
+      status: TASK_STATUSES.indexOf(x.status) >= 0 ? x.status : "queued" });
+  }
+  for (i = 0; i < Math.min(data.files.length, 2000); i++) {
+    x = data.files[i]; if (!x || typeof x !== "object") continue;
+    var fname = cleanStr(x.name, 120); if (!fname) continue;
+    var tags = [];
+    if (Array.isArray(x.tags)) {
+      for (var j = 0; j < Math.min(x.tags.length, 20); j++) {
+        var t = cleanStr(x.tags[j], 40).toLowerCase(); if (t && tags.indexOf(t) < 0) tags.push(t);
+      }
+    }
+    files.push({ id: cleanStr(x.id, 64) || uid(), name: fname, type: cleanStr(x.type, 40),
+      tags: tags, notes: cleanStr(x.notes, 500) });
+  }
+  if (Array.isArray(data.activity)) {
+    for (i = 0; i < Math.min(data.activity.length, 100); i++) {
+      x = data.activity[i]; if (!x || typeof x !== "object") continue;
+      var text = cleanStr(x.text, 300); if (!text) continue;
+      activity.push({ id: cleanStr(x.id, 64) || uid(), text: text,
+        at: typeof x.at === "number" && isFinite(x.at) ? x.at : Date.now() });
+    }
+  }
+  return { agents: agents, tasks: tasks, files: files, activity: activity };
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) { var parsed = validate(JSON.parse(raw)); if (parsed) return parsed; }
+  } catch (e) { /* fall through to seed */ }
+  return seed();
+}
+var state = load();
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked: keep running */ }
+}
+function log(text) {
+  state.activity.unshift({ id: uid(), text: text, at: Date.now() });
+  state.activity = state.activity.slice(0, 60);
+}
+function agentName(id) {
+  for (var i = 0; i < state.agents.length; i++) if (state.agents[i].id === id) return state.agents[i].name;
+  return "Unassigned";
+}
+function $(id) { return document.getElementById(id); }
+
+function render() {
+  save();
+  /* Stats + board */
+  var working = state.agents.filter(function (a) { return a.status === "working"; }).length;
+  var open = state.tasks.filter(function (t) { return t.status !== "done"; }).length;
+  $("statAgents").textContent = state.agents.length;
+  $("statWorking").textContent = working;
+  $("statQueued").textContent = open;
+  $("statFiles").textContent = state.files.length;
+  var counts = AGENT_STATUSES.map(function (s) {
+    return s + ": " + state.agents.filter(function (a) { return a.status === s; }).length;
+  }).join(" · ");
+  var tcounts = TASK_STATUSES.map(function (s) {
+    return s + ": " + state.tasks.filter(function (t) { return t.status === s; }).length;
+  }).join(" · ");
+  $("boardSummary").textContent = "Agents — " + counts + "   |   Tasks — " + tcounts;
+
+  /* Activity */
+  $("activityLog").innerHTML = state.activity.length
+    ? state.activity.slice(0, 12).map(function (e) {
+        return "<li>" + esc(e.text) + "<time>" + esc(new Date(e.at).toLocaleString()) + "</time></li>";
+      }).join("")
+    : "<li>No activity yet.</li>";
+
+  /* Agents */
+  $("agentList").innerHTML = state.agents.length
+    ? state.agents.map(function (a) {
+        return '<article class="item"><h3>' + esc(a.name) + '</h3>' +
+          '<div class="meta">' + esc(a.role || "No role set") + '</div>' +
+          '<div class="row"><span class="pill ' + esc(a.status) + '">' + esc(a.status) + '</span>' +
+          '<button class="ghost" data-act="edit-agent" data-id="' + esc(a.id) + '">Edit</button>' +
+          '<button class="ghost" data-act="del-agent" data-id="' + esc(a.id) + '">Delete</button></div></article>';
+      }).join("")
+    : '<div class="empty">No agents yet. Add your first one above.</div>';
+
+  /* Task assign select (preserve choice) */
+  var sel = $("taskAgent"), prev = sel.value;
+  sel.innerHTML = '<option value="">Unassigned</option>' + state.agents.map(function (a) {
+    return '<option value="' + esc(a.id) + '">' + esc(a.name) + "</option>";
+  }).join("");
+  sel.value = prev;
+
+  /* Tasks, ordered active, queued, done; high priority first within a status */
+  var order = { active: 0, queued: 1, done: 2 }, porder = { high: 0, medium: 1, low: 2 };
+  var tasks = state.tasks.slice().sort(function (a, b) {
+    return (order[a.status] - order[b.status]) || (porder[a.priority] - porder[b.priority]);
+  });
+  $("taskList").innerHTML = tasks.length
+    ? tasks.map(function (t) {
+        var idx = TASK_STATUSES.indexOf(t.status);
+        var next = idx < 2 ? '<button class="ghost" data-act="next-task" data-id="' + esc(t.id) + '">Move to ' + TASK_STATUSES[idx + 1] + "</button>" : "";
+        var back = idx > 0 ? '<button class="ghost" data-act="back-task" data-id="' + esc(t.id) + '">Back to ' + TASK_STATUSES[idx - 1] + "</button>" : "";
+        return '<article class="item"><h3>' + esc(t.title) + '</h3>' +
+          '<div class="meta">' + esc(agentName(t.agentId)) + '</div>' +
+          '<div class="row"><span class="pill ' + esc(t.status) + '">' + esc(t.status) + '</span>' +
+          '<span class="pill ' + esc(t.priority) + '">' + esc(t.priority) + " priority</span>" +
+          next + back +
+          '<button class="ghost" data-act="del-task" data-id="' + esc(t.id) + '">Delete</button></div></article>';
+      }).join("")
+    : '<div class="empty">Queue is clear. Add a task above.</div>';
+
+  /* Tag filter options (preserve choice) */
+  var tagSel = $("fileTagFilter"), prevTag = tagSel.value, allTags = [];
+  state.files.forEach(function (f) { f.tags.forEach(function (t) { if (allTags.indexOf(t) < 0) allTags.push(t); }); });
+  allTags.sort();
+  tagSel.innerHTML = '<option value="">All tags</option>' + allTags.map(function (t) {
+    return '<option value="' + esc(t) + '">' + esc(t) + "</option>";
+  }).join("");
+  tagSel.value = allTags.indexOf(prevTag) >= 0 ? prevTag : "";
+
+  /* Files with search + tag filter */
+  var q = $("fileSearch").value.trim().toLowerCase(), tag = tagSel.value;
+  var files = state.files.filter(function (f) {
+    if (tag && f.tags.indexOf(tag) < 0) return false;
+    if (!q) return true;
+    return (f.name + " " + f.type + " " + f.tags.join(" ") + " " + f.notes).toLowerCase().indexOf(q) >= 0;
+  });
+  $("fileList").innerHTML = files.length
+    ? files.map(function (f) {
+        return '<article class="item"><h3>' + esc(f.name) + '</h3>' +
+          (f.type ? '<div class="meta">' + esc(f.type) + "</div>" : "") +
+          (f.tags.length ? "<div>" + f.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
+          (f.notes ? '<div class="meta" style="margin-top:6px">' + esc(f.notes) + "</div>" : "") +
+          '<div class="row"><button class="ghost" data-act="del-file" data-id="' + esc(f.id) + '">Remove</button></div></article>';
+      }).join("")
+    : '<div class="empty">No files match. Add one above, or clear the search.</div>';
+}
+
+/* Agent form: add or edit */
+$("agentForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = cleanStr($("agentName").value, 60); if (!name) return;
+  var role = cleanStr($("agentRole").value, 80);
+  var status = AGENT_STATUSES.indexOf($("agentStatus").value) >= 0 ? $("agentStatus").value : "idle";
+  var id = $("agentId").value;
+  if (id) {
+    state.agents.forEach(function (a) { if (a.id === id) { a.name = name; a.role = role; a.status = status; } });
+    log("Agent updated: " + name + " (" + status + ").");
+  } else {
+    state.agents.push({ id: uid(), name: name, role: role, status: status });
+    log("Agent added: " + name + " (" + status + ").");
+  }
+  resetAgentForm(); render();
+});
+function resetAgentForm() {
+  $("agentForm").reset(); $("agentId").value = "";
+  $("agentSubmit").textContent = "Add agent"; $("agentCancel").hidden = true;
+}
+$("agentCancel").addEventListener("click", resetAgentForm);
+
+/* Task form */
+$("taskForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var title = cleanStr($("taskTitle").value, 120); if (!title) return;
+  var agentId = $("taskAgent").value;
+  var priority = PRIORITIES.indexOf($("taskPriority").value) >= 0 ? $("taskPriority").value : "medium";
+  state.tasks.push({ id: uid(), title: title, agentId: agentId, priority: priority, status: "queued" });
+  log("Task queued: " + title + " → " + agentName(agentId) + ".");
+  $("taskForm").reset(); render();
+});
+
+/* File form */
+$("fileForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = cleanStr($("fileName").value, 120); if (!name) return;
+  var tags = [];
+  $("fileTags").value.split(",").forEach(function (raw) {
+    var t = cleanStr(raw, 40).toLowerCase(); if (t && tags.indexOf(t) < 0 && tags.length < 20) tags.push(t);
+  });
+  state.files.push({ id: uid(), name: name, type: cleanStr($("fileType").value, 40),
+    tags: tags, notes: cleanStr($("fileNotes").value, 500) });
+  log("File indexed: " + name + ".");
+  $("fileForm").reset(); render();
+});
+$("fileSearch").addEventListener("input", render);
+$("fileTagFilter").addEventListener("change", render);
+
+/* Delegated item actions */
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!btn) return;
+  var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id"), i;
+  if (act === "edit-agent") {
+    for (i = 0; i < state.agents.length; i++) if (state.agents[i].id === id) {
+      $("agentId").value = id; $("agentName").value = state.agents[i].name;
+      $("agentRole").value = state.agents[i].role; $("agentStatus").value = state.agents[i].status;
+      $("agentSubmit").textContent = "Save agent"; $("agentCancel").hidden = false;
+      $("agentName").focus();
+    }
+    return;
+  }
+  if (act === "del-agent") {
+    var gone = agentName(id);
+    state.agents = state.agents.filter(function (a) { return a.id !== id; });
+    state.tasks.forEach(function (t) { if (t.agentId === id) t.agentId = ""; });
+    log("Agent removed: " + gone + ". Their tasks are now unassigned.");
+  } else if (act === "del-task") {
+    state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+    log("Task deleted.");
+  } else if (act === "next-task" || act === "back-task") {
+    state.tasks.forEach(function (t) {
+      if (t.id !== id) return;
+      var idx = TASK_STATUSES.indexOf(t.status) + (act === "next-task" ? 1 : -1);
+      if (idx >= 0 && idx < TASK_STATUSES.length) {
+        t.status = TASK_STATUSES[idx];
+        log("Task " + t.status + ": " + t.title + ".");
+      }
+    });
+  } else if (act === "del-file") {
+    state.files = state.files.filter(function (f) { return f.id !== id; });
+    log("File removed from cabinet.");
+  } else { return; }
+  render();
+});
+
+/* Export / import */
+function setMsg(text, isErr) {
+  var m = $("dataMsg"); m.textContent = text; m.className = "msg" + (isErr ? " err" : "");
+}
+$("exportBtn").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "hydra-filecenter-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  setMsg("Backup exported. Keep it somewhere safe — it's your only copy.", false);
+});
+$("importBtn").addEventListener("click", function () { $("importFile").click(); });
+$("importFile").addEventListener("change", function () {
+  var file = $("importFile").files[0];
+  $("importFile").value = "";
+  if (!file) return;
+  if (file.size > 2000000) { setMsg("That file is too large to be a Hydra backup.", true); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = validate(JSON.parse(String(reader.result)));
+      if (!parsed) { setMsg("Import failed: that JSON isn't a valid Hydra FileCenter backup. Nothing changed.", true); return; }
+      state = parsed;
+      log("Backup imported (" + state.agents.length + " agents, " + state.tasks.length + " tasks, " + state.files.length + " files).");
+      resetAgentForm(); render();
+      setMsg("Import complete.", false);
+    } catch (err) {
+      setMsg("Import failed: couldn't read that file as JSON. Nothing changed.", true);
+    }
+  };
+  reader.onerror = function () { setMsg("Import failed: couldn't read that file. Nothing changed.", true); };
+  reader.readAsText(file);
+});
+
+/* Pro: honest until a real checkout link exists */
+if (STRIPE_LINK) {
+  var proBtn = $("proBtn");
+  proBtn.disabled = false;
+  proBtn.textContent = "Get Pro — $4.99";
+  proBtn.addEventListener("click", function () { window.location.href = STRIPE_LINK; });
+}
+
+render();
+</script>
+</body>
+</html>

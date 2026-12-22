@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZenTask — Calm Tasks, Clear Mind</title>
+<meta name="description" content="ZenTask: a calm task app with priorities, a focus timer, streaks, XP levels and a daily review. Your data stays on your device.">
+<meta property="og:title" content="ZenTask"><meta property="og:description" content="Calm tasks. Focus timer. Streaks and XP. Daily review.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪷</text></svg>">
+<style>
+*{box-sizing:border-box}body{background:#0b1220;color:#dbe7f3;font-family:system-ui,-apple-system,sans-serif;margin:0;padding-bottom:40px}
+header{padding:18px 16px 10px;max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0;color:#fff;font-size:26px;letter-spacing:.5px}h1 span{color:#5eead4}
+.sub{color:#8aa3b8;font-size:13px;margin-top:2px}
+main{max-width:720px;margin:auto;padding:8px 16px;display:grid;gap:14px}
+section{background:#101a2e;border:1px solid #1e2c47;border-radius:18px;padding:16px}
+h2{margin:0 0 10px;color:#fff;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{background:#0b1220;border:1px solid #1e2c47;border-radius:14px;padding:10px 4px}
+.stat b{display:block;color:#5eead4;font-size:20px}.stat small{color:#8aa3b8;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.xpbar{height:10px;background:#0b1220;border:1px solid #1e2c47;border-radius:99px;overflow:hidden;margin-top:10px}
+.xpbar div{height:100%;background:linear-gradient(90deg,#14b8a6,#5eead4);width:0%;transition:width .4s}
+input,select,textarea{background:#0b1220;border:1px solid #24365a;border-radius:12px;padding:11px;color:#fff;width:100%;font-size:15px}
+.addrow{display:grid;grid-template-columns:1fr 118px 74px;gap:8px}
+button{background:#1e2c47;color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer;font-size:14px}
+button:active{transform:scale(.97)}.teal{background:#0d9488}.amber{background:#b45309}.ghost{background:transparent;border:1px solid #24365a;color:#8aa3b8}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.filters button{padding:7px 12px;font-size:12px;border-radius:99px;background:#0b1220;border:1px solid #24365a;color:#8aa3b8}
+.filters button.on{background:#0d9488;color:#fff;border-color:#0d9488}
+.task{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #1e2c47;border-radius:14px;margin:8px 0;background:#0d1626}
+.task.done{opacity:.5}.task.done .t{text-decoration:line-through}
+.task .t{flex:1;min-width:0;word-break:break-word}
+.pill{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.p-high{background:rgba(244,63,94,.18);color:#fda4af}.p-med{background:rgba(245,158,11,.18);color:#fcd34d}.p-low{background:rgba(94,234,212,.15);color:#5eead4}
+.check{width:30px;height:30px;border-radius:50%;border:2px solid #2dd4bf;background:transparent;color:#5eead4;font-size:16px;padding:0;flex:none}
+.del{background:transparent;color:#64748b;padding:6px 8px;font-size:16px}.del:hover{color:#fda4af}
+.empty{color:#64748b;text-align:center;padding:22px 0;font-size:14px}
+.timer{text-align:center}.clock{font-size:56px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;margin:6px 0}
+.tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.presets{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.presets button{padding:7px 12px;font-size:12px;border-radius:99px;background:#0b1220;border:1px solid #24365a;color:#8aa3b8}
+.presets button.on{background:#0d9488;color:#fff}
+textarea{resize:vertical;min-height:74px}
+.pro{border-color:rgba(245,158,11,.45);background:linear-gradient(160deg,#141c30,#1a1608)}
+.pro ul{margin:8px 0;padding-left:18px;color:#cbd5e1;font-size:14px;line-height:1.7}
+.price{font-size:30px;font-weight:900;color:#fcd34d}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2c47;border:1px solid #2dd4bf;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;display:none;z-index:9;max-width:92vw;text-align:center}
+
+.prorow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:10px}
+.bar{flex:1;background:linear-gradient(180deg,#5eead4,#0d9488);border-radius:8px 8px 0 0;min-height:4px;position:relative}
+.bar span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:#8aa3b8}
+.locked{opacity:.55}
+body[data-theme=amber] .teal,body[data-theme=amber] .filters button.on,body[data-theme=amber] .presets button.on{background:#b45309}
+body[data-theme=amber] h1 span,body[data-theme=amber] .stat b{color:#fcd34d}
+body[data-theme=violet] .teal,body[data-theme=violet] .filters button.on,body[data-theme=violet] .presets button.on{background:#7c3aed}
+body[data-theme=violet] h1 span,body[data-theme=violet] .stat b{color:#c4b5fd}
+body[data-theme=rose] .teal,body[data-theme=rose] .filters button.on,body[data-theme=rose] .presets button.on{background:#be123c}
+body[data-theme=rose] h1 span,body[data-theme=rose] .stat b{color:#fda4af}
+body[data-theme=mono]{background:#0a0a0a}body[data-theme=mono] section{background:#141414;border-color:#2a2a2a}
+body[data-theme=mono] .teal,body[data-theme=mono] .filters button.on,body[data-theme=mono] .presets button.on{background:#404040}
+body[data-theme=mono] h1 span,body[data-theme=mono] .stat b{color:#e5e5e5}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.addrow{grid-template-columns:1fr 104px 64px}.clock{font-size:46px}}
+</style></head>
+<body>
+<header>
+<div><h1>🪷 Zen<span>Task</span></h1><div class="sub">Calm tasks · clear mind · Quetzal Works candidate</div></div>
+<div class="row"><button class="ghost" onclick="exportAll()">Export</button>
+<label class="ghost" style="border:1px solid #24365a;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer;font-size:14px;color:#8aa3b8">Import<input type="file" accept=".json" style="display:none" onchange="importAll(event)"></label></div>
+</header>
+<main>
+<section><div class="stats">
+<div class="stat"><b id="st-level">1</b><small>Level</small></div>
+<div class="stat"><b id="st-xp">0</b><small>XP</small></div>
+<div class="stat"><b id="st-streak">0</b><small>Day streak</small></div>
+<div class="stat"><b id="st-done">0</b><small>Done today</small></div></div>
+<div class="xpbar"><div id="xp-fill"></div></div>
+<div class="sub" id="xp-label" style="margin-top:6px"></div></section>
+
+<section><h2>Add a task</h2>
+<form class="addrow" onsubmit="addTask(event)">
+<input id="task-input" placeholder="One calm step…" autocomplete="off" maxlength="140">
+<select id="task-pri"><option value="high">🔴 High</option><option value="med" selected>🟡 Med</option><option value="low">🟢 Low</option></select>
+<button class="teal" type="submit">Add</button></form>
+<div class="prorow" id="pro-task-row">
+<select id="task-repeat" title="Pro: recurring"><option value="">⭐ Repeat: never</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+<input id="task-remind" type="time" title="Pro: reminder time"></div>
+<div class="sub" id="pro-task-note" style="margin-top:6px"></div>
+<div class="filters" id="filters">
+<button data-f="all" class="on" onclick="setFilter('all')">All</button>
+<button data-f="open" onclick="setFilter('open')">Open</button>
+<button data-f="done" onclick="setFilter('done')">Done</button>
+<button data-f="high" onclick="setFilter('high')">High</button>
+<button data-f="med" onclick="setFilter('med')">Med</button>
+<button data-f="low" onclick="setFilter('low')">Low</button></div>
+<div id="tasks"></div></section>
+
+<section class="timer"><h2>Focus timer</h2>
+<div class="presets" id="presets">
+<button data-m="5" onclick="setPreset(5)">5m</button>
+<button data-m="15" onclick="setPreset(15)">15m</button>
+<button data-m="25" class="on" onclick="setPreset(25)">25m</button>
+<button data-m="50" onclick="setPreset(50)">50m</button></div>
+<div class="clock" id="clock">25:00</div>
+<div class="tbtns"><button class="teal" id="t-start" onclick="toggleTimer()">Start focus</button>
+<button class="ghost" onclick="resetTimer()">Reset</button></div>
+<div class="sub" style="margin-top:8px">Finish a session: +20 XP. Breathe in, breathe out.</div></section>
+
+<section><h2>Daily review</h2>
+<div class="sub" id="review-summary" style="margin-bottom:8px"></div>
+<textarea id="review" placeholder="What moved today? What can wait? One line is enough."></textarea>
+<div class="row" style="margin-top:8px"><button class="teal" onclick="saveReview()">Save review (+10 XP)</button>
+<span class="sub" id="review-state"></span></div></section>
+
+<section id="stats-sec"><h2>📊 Stats &amp; themes <span class="pill p-med">Pro</span></h2>
+<div id="stats-body"></div>
+<div class="prorow"><select id="theme-sel" onchange="setTheme(this.value)">
+<option value="teal">Theme: Teal Calm</option><option value="amber">Theme: Amber Dusk</option>
+<option value="violet">Theme: Violet Night</option><option value="rose">Theme: Rose Dawn</option>
+<option value="mono">Theme: Mono Zen</option></select>
+<button class="ghost" onclick="enableNotifications()">🔔 Enable reminders</button></div></section>
+
+<section class="pro"><h2>⭐ ZenTask Pro</h2>
+<div class="row"><span class="price">$4.99</span><span class="sub">one-time · yours forever</span></div>
+<ul><li>Recurring tasks (daily / weekly / monthly)</li>
+<li>Gentle reminders at a time you pick</li>
+<li>Stats: 7-day chart, completion rate, focus minutes</li>
+<li>5 custom themes</li></ul>
+<button class="amber" onclick="buyPro()">Get Pro — $4.99</button>
+<div class="prorow"><input id="unlock-code" placeholder="Enter unlock code (ZEN-XXXX-XXXX)" autocomplete="off">
+<button class="teal" onclick="unlockPro()">Unlock</button></div>
+<div class="sub" id="pro-status" style="margin-top:8px"></div>
+<div class="sub" style="margin-top:8px">Free version stays free. Data lives on your device — export anytime.</div></section>
+</main>
+<div id="toast"></div>
+<script>
+// Stripe Payment Link placeholder — paste real link here when Drew locks pricing.
+const STRIPE_LINK = "https://buy.stripe.com/8x214n4kz2rm8qXgbG9R60u";
+const PRO_HASHES=["fb69eee01c5db2e885f6e361b2cac51e1a26db293801c7fe1fee493cb16b2572", "a3421719b15a412bc527fd7f1beb7064c49a2b125cb272c5c33428ee25eac8f0", "8e85faa9ce44ecf3aefc47ba3c9286cd7e2a1e9a8ef16dd6e8b82c89df9909d0", "369af10a5d09be4ec4405ec4f0aa845b2554f93e5217052e9e52cb663eccc8b0", "0cb153384afaa012863e97429abb9b6d6fe7d83327c83c4977e2f3a5bd1ee93c", "4df795175f749b0d9631a1daaeba53eb11180e26cf729d3903f1916f68479bf7", "5577618a02d826cc8c6a8015c27894da783ac26a75795bda609ccf80bf3c0b0f", "bb7bcc988ca016e4433431ef7f0b520a958162b51fe05c18543d5c3db392db07", "e3b261083a1277c5925819ccfa94d131de66de601ae2264bd6db8db38f267ffd", "59587775cd2431848013f4d85831e05e14090098a7bdbac262210ce50de74de5", "f757a18159393ed00b54e9fabe5da64205e91be4d8a8a67c9c8e0a97489285cf", "c12dddbb6e7ce68c765285ed94ac983a5227e5d5f6f15e0a64851981d7a64d5e", "06bcfa63692b104c5c4b0100547c8a7488b0bac3e886a3f88915fbc716a0fb3e", "3a06ecf98ed061ec514383d75ce1f1e40d96ac82a4ea929199c533f016c24bd9", "fcc6f9e6727a4c5f205791739a3a3c833f134cc351a6b2f2d3699e3138f8c9dd", "26318ee5e4558fcbcd49b5ca469dcf36329ca3fcdd085b61ee21920b0cd6ec3c", "5b5b61080024ab4a3b34c6e38e43261f90583eef3f690e37e90985037a1942ae", "fd55706d1b5880b345b09029e8cb7defdc6934a94faed26388352b54d326d9df", "d2ebadbabebeec63b0a16d1b49acad35616b18bf262515f8b2d4d02f5d6b0f93", "e8d8a72cc77a590de9cc38d0373f51ed064ccef7cff6a90966ed3fc764b5651d", "de9b5287dd9cfc20694a4620381dfed13ba5b03b3a887187034f4c93c0a3415d", "25367cae9d1190af81e2ff57e980f7845ad766d6b3bf46e118b2a92e2799fa78", "9b0dfa6582a077610235d2cbd247b516d72749c89fb47448388e8e21f6363cef", "ad80ac2831aafae4ef8f74e97693f839e8aa1f5fc3b623f154d0988582a2a6fb", "e0212d48dfe45cd4040a691bafbe56707a769aa19751e0777280f2c0904b1706", "adfd1d135027c8391b9dd475d2196c357a8fcaf13797dbc8e0f923be8626f0c0", "31833a51e77c419dcee190f201c587af0b9ea8edb30728bd80e8e9019baa78cb", "cfb5b9a599dbfd969bf9fec6884b429b711c8a397461b252107dc79b4d193d82", "e42852dfe0422279cfe166f1080cd8c4cedaf058e64f5326c4eb6e41f8b12640", "c2b630b89af85348353ed17c30e3f3136285f0065aa18d5e4c96f011557b771b", "5d2eb8dfa746b180e61af3f84a6a80294cbb150ea4df272e72319330177adffb", "1b776e00a804a6dc074abe5098b5baea98a95992245c2b05e95ee3f2a5167692", "5a6689e816dd7ee3b4d0267d27b3a36df0aaebc3e1a6a57fa86a2eef49401155", "b0fb13ec284c0153aa5fd4d828f89d0947b40858d32a9fd87886d4b36e805a9d", "1378bb39d9fcbc7d558e3e02520dbec5d2944aed4f8104fa764b9e8c34f943b9", "da4d5ad317a8d60a181eaad42abe1131aef4b3324d9a4c6885f03a2375541af6", "cfa435c66f37704627e21bf70bbb431a90de9154b315012cce21df4532019854", "f777cf62a3b684adfebee2074c407bfa647b3804c6741744442b162ffd5dadd8", "6064911b836dbc1d7de806788a5860087d6f57df4a9cdcfbaeb57802746542bb", "85fd80556b0f7ca23dd953892e9aa758721a12b23979295c382d50ddda482e0c", "b3f4a69aba7507a2a7d122d7c71368f21652ba405ace84f0d257f90d737a89cb", "c054169a8d1c50ce70ae35c612b90b8269e7b776bc2c61ad2b90e8b2c869799b", "d373572c98325c013df6d19b860b5aa6046e7070898a8016c30c5e5d9ecb86e4", "698de597345bf569ca1b8010bf9e7e0d84d77222685a4daaa85fb1279701a2e8", "96a7700ce840e73a2643d031fe11fb17fe23693458a5755a42903eb271bcd686", "ed6998708dbff59905d7d890368c1dea69ce348fa1495af9a7e30e41e840be66", "635c41374fdd7d1c40d7c3e17aff10a4f3c2352bded247b05b2ba75aab736b19", "3c0d1882e59d56b360d695f5aaadb2fa166c94a907a68cc336d648ecd7f57da5", "929f18f6b7caab717e59349e8733529176adcca9de51ffaefb7444448f3dfcd2", "5681c12e20c9fb664b3c4c963be6ae1f37209b7451a2d74075ddee006d51d64d", "fe2ba04839cc29087925ec8a1b5115f2d1cb5807b6b0ea7808522de9b43afaf2", "2f11f24d9bd45a3c1c4fef1b3067c21347557e50c55ac32c6f6850eeffc46b8a", "12a9929b940e1f913d80e6b5f482eb4c069542a72421b892f60a525a38d1e9b0", "e8b65a53113496727a6d7596484c30ede7e316b292f80eccc3f06f4d1a7c491a", "c38d097b887fd6cd21fc126623e6834ae5962bff4ccb423928ddd45065c86021", "f4c6e47ff782b644fecb808782b2b19e7c83a05d5ea87691e4e41d3f3f2c8104", "ab378ffa55c34bfbef2d65810668ba083b98372ff5b8295a4691968639a32563", "b4eddb5949508f3fd8e573f6817ebd58f8f870e05693014e97f4a7ea82626c38", "db46340467985b234b3578bba581afae93117557ac1bd4b6d093a163d54fb51c", "fc7c5c9f5bd7fa6e1b47d6d6a233cc25897a300197f05317b3b1a7b214eed757"];
+let isPro=localStorage.getItem('zentask_pro')==='1';
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function unlockPro(){const c=document.getElementById('unlock-code').value.trim().toUpperCase();
+ if(!c)return toast('Enter your unlock code.');
+ if(PRO_HASHES.includes(await sha256(c))){isPro=true;localStorage.setItem('zentask_pro','1');
+  toast('⭐ ZenTask Pro unlocked. Thank you!');render();}
+ else toast('That code did not match. Check and retry.')}
+function needPro(){toast('⭐ That is a Pro feature — unlock below with your code.');return false}
+const XP_TASK={high:30,med:20,low:10};
+const today=()=>new Date().toISOString().slice(0,10);
+let S=JSON.parse(localStorage.getItem('zentask_v1')||'null')||{tasks:[],xp:0,streak:0,lastActive:'',reviews:{},doneByDay:{}};
+S.focusMin=S.focusMin||0;S.theme=S.theme||'teal';S.bestStreak=S.bestStreak||0;
+let filter='all';
+const save=()=>localStorage.setItem('zentask_v1',JSON.stringify(S));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function touchStreak(){const t=today();if(S.lastActive===t)return;
+ const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ S.streak=(S.lastActive===y)?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak||0,S.streak);S.lastActive=t;}
+function levelOf(xp){return Math.floor(Math.sqrt(xp/100))+1}
+function xpForLevel(l){return 100*(l-1)*(l-1)}
+function addTask(e){e.preventDefault();const inp=document.getElementById('task-input');
+ const text=inp.value.trim();if(!text)return;
+ const repeat=document.getElementById('task-repeat').value;
+ const remind=document.getElementById('task-remind').value;
+ if((repeat||remind)&&!isPro)return needPro();
+ S.tasks.unshift({id:Date.now()+Math.random(),text,pri:document.getElementById('task-pri').value,done:false,created:today(),repeat:repeat||'',remind:remind||'',due:today(),notified:''});
+ inp.value='';save();render();toast('Task added. One step at a time.')}
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;
+ if(t.done){touchStreak();S.xp+=XP_TASK[t.pri];S.doneByDay[today()]=(S.doneByDay[today()]||0)+1;
+  toast('+'+XP_TASK[t.pri]+' XP — nicely done.');
+  if(t.repeat&&isPro){const d=new Date();if(t.repeat==='daily')d.setDate(d.getDate()+1);
+   if(t.repeat==='weekly')d.setDate(d.getDate()+7);if(t.repeat==='monthly')d.setMonth(d.getMonth()+1);
+   S.tasks.unshift({id:Date.now()+Math.random(),text:t.text,pri:t.pri,done:false,created:today(),
+    repeat:t.repeat,remind:t.remind||'',due:d.toISOString().slice(0,10),notified:''});
+   setTimeout(()=>toast('🔁 Next '+t.repeat+' copy queued for '+d.toISOString().slice(0,10)),2700);}}
+ else{S.xp=Math.max(0,S.xp-XP_TASK[t.pri]);S.doneByDay[today()]=Math.max(0,(S.doneByDay[today()]||0)-1);}
+ save();render()}
+function deleteTask(id){const before=S.tasks.length;
+ S.tasks=S.tasks.filter(x=>x.id!==id);
+ if(S.tasks.length<before){save();render();toast('Task deleted.')} }
+function setFilter(f){filter=f;document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));render()}
+function render(){
+ const lvl=levelOf(S.xp),cur=xpForLevel(lvl),next=xpForLevel(lvl+1);
+ document.getElementById('st-level').textContent=lvl;
+ document.getElementById('st-xp').textContent=S.xp;
+ document.getElementById('st-streak').textContent=S.streak;
+ document.getElementById('st-done').textContent=S.doneByDay[today()]||0;
+ document.getElementById('xp-fill').style.width=Math.min(100,((S.xp-cur)/(next-cur))*100)+'%';
+ document.getElementById('xp-label').textContent='Level '+lvl+' · '+(next-S.xp)+' XP to level '+(lvl+1);
+ const order={high:0,med:1,low:2};
+ let list=[...S.tasks].sort((a,b)=>(a.done-b.done)||(order[a.pri]-order[b.pri]));
+ if(filter==='open')list=list.filter(t=>!t.done);
+ else if(filter==='done')list=list.filter(t=>t.done);
+ else if(['high','med','low'].includes(filter))list=list.filter(t=>t.pri===filter);
+ document.getElementById('tasks').innerHTML=list.length?list.map(t=>
+  '<div class="task'+(t.done?' done':'')+'">'+
+  '<button class="check" onclick="toggleTask('+t.id+')" aria-label="toggle">'+(t.done?'✓':'')+'</button>'+
+  '<div class="t">'+esc(t.text)+((t.repeat||t.remind)?'<div class="sub">'+(t.repeat?'🔁 '+t.repeat+' · due '+(t.due||''):'')+(t.remind?' ⏰ '+t.remind:'')+'</div>':'')+'</div>'+
+  '<span class="pill p-'+t.pri+'">'+t.pri+'</span>'+
+  '<button class="del" onclick="deleteTask('+t.id+')" aria-label="delete" title="Delete">🗑</button></div>').join('')
+  :'<div class="empty">Nothing here. Enjoy the quiet. 🪷</div>';
+ renderStats();
+ document.getElementById('pro-status').textContent=isPro?'⭐ Pro active on this device.':'Have a code from your purchase email? Enter it above.';
+ document.getElementById('pro-task-note').textContent=isPro?'Pro: set a repeat and/or reminder time, then Add.':'⭐ Repeat + reminder time are Pro features.';
+ document.getElementById('theme-sel').value=S.theme||'teal';
+ document.body.dataset.theme=isPro?(S.theme||'teal'):'teal';
+ const open=S.tasks.filter(t=>!t.done).length;
+ document.getElementById('review-summary').textContent=
+  'Today: '+(S.doneByDay[today()]||0)+' done · '+open+' open · streak '+S.streak+' day(s).';
+ const r=S.reviews[today()];
+ document.getElementById('review-state').textContent=r?'Saved for today ✓':'Not saved yet today.';
+ if(document.activeElement.id!=='review')document.getElementById('review').value=r||'';
+}
+// Focus timer
+let presetMin=25,remain=25*60,timerId=null;
+function drawClock(){const m=String(Math.floor(remain/60)).padStart(2,'0'),s=String(remain%60).padStart(2,'0');
+ document.getElementById('clock').textContent=m+':'+s}
+function setPreset(m){presetMin=m;remain=m*60;stopTimer();
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));drawClock()}
+function stopTimer(){clearInterval(timerId);timerId=null;document.getElementById('t-start').textContent='Start focus'}
+function toggleTimer(){if(timerId){stopTimer();return}
+ document.getElementById('t-start').textContent='Pause';
+ timerId=setInterval(()=>{remain--;drawClock();
+  if(remain<=0){stopTimer();remain=presetMin*60;drawClock();touchStreak();S.xp+=20;S.focusMin=(S.focusMin||0)+presetMin;save();render();
+   toast('Focus complete. +20 XP 🪷');try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}
+function resetTimer(){stopTimer();remain=presetMin*60;drawClock()}
+function saveReview(){const v=document.getElementById('review').value.trim();
+ if(!v)return toast('Write one line first.');
+ const first=!S.reviews[today()];S.reviews[today()]=v;touchStreak();
+ if(first){S.xp+=10;toast('Review saved. +10 XP')}else toast('Review updated.');
+ save();render()}
+function renderStats(){const el=document.getElementById('stats-body');if(!el)return;
+ if(!isPro){el.innerHTML='<div class="empty locked">🔒 Unlock Pro to see your 7-day chart, completion rate, focus minutes, and themes.</div>';return}
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);
+  return {k:d.toISOString().slice(0,10),label:'SMTWTFS'[d.getDay()]}});
+ const vals=days.map(d=>S.doneByDay[d.k]||0),max=Math.max(1,...vals);
+ const totalDone=S.tasks.filter(t=>t.done).length;
+ const rate=S.tasks.length?Math.round(totalDone/S.tasks.length*100):0;
+ el.innerHTML='<div class="stats" style="grid-template-columns:repeat(4,1fr)">'+
+ '<div class="stat"><b>'+totalDone+'</b><small>Total done</small></div>'+
+ '<div class="stat"><b>'+rate+'%</b><small>Completion</small></div>'+
+ '<div class="stat"><b>'+(S.focusMin||0)+'</b><small>Focus min</small></div>'+
+ '<div class="stat"><b>'+(S.bestStreak||S.streak)+'</b><small>Best streak</small></div></div>'+
+ '<div class="bars">'+vals.map((v,i)=>'<div class="bar" style="height:'+Math.max(4,v/max*100)+'%"><span>'+days[i].label+' '+v+'</span></div>').join('')+'</div><div style="height:22px"></div>'}
+function setTheme(v){if(!isPro&&v!=='teal'){document.getElementById('theme-sel').value='teal';return needPro()}
+ S.theme=v;save();render();toast('Theme: '+v)}
+async function enableNotifications(){if(!isPro)return needPro();
+ if(!('Notification' in window))return toast('This browser has no notifications — in-app reminders still work.');
+ const p=await Notification.requestPermission();
+ toast(p==='granted'?'🔔 Reminders on.':'Notifications not allowed — in-app reminders still work.')}
+function checkReminders(){if(!isPro)return;const now=new Date();
+ const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ S.tasks.filter(t=>!t.done&&t.remind===hm&&t.notified!==today()&&(!t.due||t.due<=today()))
+ .forEach(t=>{t.notified=today();save();toast('⏰ Reminder: '+t.text);
+  if('Notification' in window&&Notification.permission==='granted')
+   try{new Notification('ZenTask reminder',{body:t.text})}catch(e){}})}
+setInterval(checkReminders,30000);
+function buyPro(){if(!STRIPE_LINK)return toast('Pro checkout opens soon — free version is fully yours meanwhile.');
+ window.open(STRIPE_LINK,'_blank','noopener')}
+function exportAll(){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+ a.download='zentask-backup-'+today()+'.json';a.click();toast('Backup downloaded.')}
+function importAll(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=ev=>{try{const d=JSON.parse(ev.target.result);
+  if(!Array.isArray(d.tasks))throw 0;
+  S={tasks:d.tasks,xp:d.xp||0,streak:d.streak||0,lastActive:d.lastActive||'',reviews:d.reviews||{},doneByDay:d.doneByDay||{},focusMin:d.focusMin||0,theme:d.theme||'teal',bestStreak:d.bestStreak||0};
+  save();render();toast('Backup restored.')}catch(_){toast('That file is not a ZenTask backup.')}};
+ r.readAsText(f);e.target.value=''}
+render();drawClock();
+
+(function(){if(new URLSearchParams(location.search).get('unlocked')){setTimeout(()=>{try{toast('Payment received — enter your unlock code sent after payment.')}catch(e){}},600);history.replaceState({},'',location.pathname);}})();
+</script></body></html>

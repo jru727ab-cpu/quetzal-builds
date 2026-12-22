@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt to JSON — Quetzal Works</title>
+<meta name="description" content="Turn a short image or video prompt into detailed structured JSON: subject, style, lighting, camera, mood, and negative prompt. Free Quetzal Works tool.">
+<meta property="og:title" content="Prompt to JSON — Quetzal Works">
+<meta property="og:description" content="Short prompt in. Structured JSON out. Presets for MFC fight stills, product shots, portraits, and landscapes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<style>
+  *{box-sizing:border-box}
+  body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;line-height:1.45}
+  header{padding:18px 16px 12px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  h1{margin:0;color:#fff;font-size:22px;letter-spacing:.2px}
+  h1 .q{color:#22d3ee}
+  .sub{color:#94a3b8;font-size:13px;margin-top:4px;max-width:640px}
+  .badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.08);padding:6px 10px;border-radius:999px;white-space:nowrap}
+  main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  @media(min-width:920px){main{grid-template-columns:1fr 1fr;align-items:start}}
+  section{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px}
+  h2{margin:0 0 4px;color:#fff;font-size:16px}
+  .hint{color:#94a3b8;font-size:12.5px;margin:0 0 12px}
+  label{display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.05em}
+  input,select,textarea{background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:11px 12px;color:#fff;width:100%;font:inherit;font-size:14px}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55);outline-offset:1px;border-color:#164e63}
+  textarea{resize:vertical}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{background:#111c33;border:1px solid #24365c;color:#e2e8f0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;font:inherit}
+  .preset b{display:block;color:#fff;font-size:14px}
+  .preset span{font-size:12px;color:#94a3b8}
+  .preset.active{border-color:#22d3ee;background:rgba(34,211,238,.10);box-shadow:0 0 0 1px rgba(34,211,238,.35) inset}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:11px;padding:11px 14px;font-weight:800;cursor:pointer;font:inherit;font-size:13px}
+  .primary{background:#0891b2;color:#fff}
+  .primary:active{transform:scale(.98)}
+  .ghost{background:#1e293b;color:#e2e8f0}
+  .amber{background:#b45309;color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}.presets{grid-template-columns:1fr 1fr}}
+  pre{background:#05080f;border:1px solid #1e293b;border-radius:14px;padding:14px;overflow:auto;max-height:560px;font-size:12.5px;line-height:1.55;color:#a5f3fc;white-space:pre-wrap;word-break:break-word;margin:0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{font-size:11px;font-weight:700;color:#cbd5e1;background:#1e293b;border-radius:999px;padding:5px 9px}
+  .pro{border-color:rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.08),#0f172a)}
+  .pro ul{margin:8px 0 0;padding-left:18px;color:#cbd5e1;font-size:13.5px}
+  .price{font-size:26px;font-weight:900;color:#fff}
+  .price small{font-size:12px;color:#94a3b8;font-weight:700}
+  footer{max-width:1100px;margin:0 auto;padding:4px 16px 28px;color:#64748b;font-size:12px}
+  .tplgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tpl{background:#111c33;border:1px solid #24365c;color:#e2e8f0;border-radius:12px;padding:10px;text-align:left;font-size:13px}
+#toast{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:50;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🪶 Prompt <span class="q">to JSON</span></h1>
+    <p class="sub">Short prompt in. Detailed structured JSON out — subject, style, lighting, camera, mood, negative prompt. Built for image &amp; video generators that reward structure.</p>
+  </div>
+  <span class="badge">Quetzal Works · Free tool</span>
+</header>
+
+<main>
+  <section aria-label="Prompt builder">
+    <h2>1 · Pick a preset</h2>
+    <p class="hint">Presets fill the structure. Your words stay yours — edit anything after.</p>
+    <div class="presets" id="presets">
+      <button type="button" class="preset" data-preset="mfc"><b>🥊 MFC Fight Still</b><span>9:16 · hyper-real · coliseum</span></button>
+      <button type="button" class="preset" data-preset="product"><b>📦 Product Shot</b><span>clean · commercial · hero angle</span></button>
+      <button type="button" class="preset" data-preset="portrait"><b>👤 Portrait</b><span>face · expression · shallow depth</span></button>
+      <button type="button" class="preset" data-preset="landscape"><b>🏔️ Landscape</b><span>wide · atmosphere · golden hour</span></button>
+    </div>
+
+    <label for="prompt">2 · Your short prompt</label>
+    <textarea id="prompt" rows="3" placeholder="e.g. sun goddess vs spring goddess, staredown in a coliseum"></textarea>
+
+    <div class="grid2">
+      <div><label for="subject">Subject</label><input id="subject" placeholder="Who / what is in frame"></div>
+      <div><label for="action">Action / pose</label><input id="action" placeholder="What they are doing"></div>
+      <div><label for="style">Style</label><input id="style" placeholder="hyper-realistic, cinematic"></div>
+      <div><label for="mood">Mood</label><input id="mood" placeholder="tense, triumphant, serene"></div>
+      <div><label for="lighting">Lighting</label><input id="lighting" placeholder="dramatic arena spotlights"></div>
+      <div><label for="camera">Camera</label><input id="camera" placeholder="low angle, 35mm, shallow depth"></div>
+      <div><label for="setting">Setting</label><input id="setting" placeholder="ancient stone coliseum, packed crowd"></div>
+      <div><label for="colors">Colors</label><input id="colors" placeholder="blue corner vs red corner, gold accents"></div>
+      <div><label for="aspect">Aspect ratio</label>
+        <select id="aspect">
+          <option value="9:16">9:16 — vertical / TikTok</option>
+          <option value="16:9">16:9 — widescreen</option>
+          <option value="1:1">1:1 — square</option>
+          <option value="4:5">4:5 — portrait post</option>
+          <option value="3:2">3:2 — photo</option>
+        </select></div>
+      <div><label for="medium">Medium</label>
+        <select id="medium">
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+        </select></div>
+    </div>
+
+    <label for="negative">Negative prompt</label>
+    <textarea id="negative" rows="2"></textarea>
+
+    <label for="extra">Extra details (optional, comma separated)</label>
+    <input id="extra" placeholder="sweat detail, dust in light beams, banners reading MFC">
+
+    <div class="row">
+      <button type="button" class="primary" onclick="build()">Build JSON</button>
+      <button type="button" class="ghost" onclick="surprise()">✨ Fill from my prompt</button>
+      <button type="button" class="ghost" onclick="clearAll()">Clear</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Everything runs on your device. Nothing is uploaded. Your last build is saved in this browser.</p>
+  </section>
+
+  <div style="display:grid;gap:16px">
+    <section aria-label="JSON output">
+      <h2>3 · Your JSON</h2>
+      <p class="hint">Paste it into your generator, save it with your character lock, or hand it to the next tool in the chain.</p>
+      <div class="meta"><span class="chip" id="chip-preset">preset: none</span><span class="chip" id="chip-fields">0 fields</span><span class="chip" id="chip-size">0 bytes</span></div>
+      <pre id="out">{}</pre>
+      <div class="row">
+        <button type="button" class="primary" onclick="copyJson()">Copy JSON</button>
+        <button type="button" class="ghost" onclick="downloadJson()">Download .json</button>
+        <button type="button" class="ghost" onclick="copyFlat()">Copy flat prompt</button>
+      </div>
+    </section>
+
+    <section class="pro" aria-label="Pro templates">
+      <h2>⭐ Pro Template Pack</h2>
+      <p class="hint">The free builder above stays free. Pro is for repeatable production.</p>
+      <div class="price">$9 <small>one-time · candidate price</small></div>
+      <ul>
+        <li>20 production templates — MFC walkout/staredown/KO/winner call, product hero, UGC ad, album cover, game sprite, character sheet + more</li>
+        <li>Generator dialects: Kling, Hailuo, PixVerse, Flow/Veo, Grok Imagine — output shaped for each tool</li>
+        <li>Free builder, 4 presets, copy/download stay free forever</li>
+      </ul>
+      <div class="row">
+        <button type="button" class="amber" onclick="buyPro()">Get Pro Templates — $9</button>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <input id="unlock-code" placeholder="Unlock code (P2J-XXXX-XXXX)" autocomplete="off">
+        <button type="button" class="primary" onclick="unlockPro()">Unlock Pro</button>
+      </div>
+      <p class="hint" id="pro-status" style="margin-top:10px"></p>
+      <label for="dialect">⭐ Generator dialect</label>
+      <select id="dialect">
+        <option value="universal">Universal JSON (free)</option>
+        <option value="kling">Kling</option><option value="hailuo">Hailuo / MiniMax</option>
+        <option value="pixverse">PixVerse</option><option value="flow">Flow / Veo</option>
+        <option value="grok">Grok Imagine</option>
+      </select>
+      <div class="row"><button type="button" class="ghost" onclick="copyDialect()">Copy dialect output</button>
+      <button type="button" class="ghost" onclick="downloadDialect()">Download dialect .json</button></div>
+      <pre id="dialect-out" style="margin-top:10px;max-height:300px">{}</pre>
+      <label>⭐ 20 Pro templates</label>
+      <div class="tplgrid" id="tplgrid"></div>
+    </section>
+  </div>
+</main>
+
+<footer>Prompt to JSON · Quetzal Works candidate build · Calculators &amp; builders free — templates are the paid layer. Candidate until Drew locks.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+// Stripe Payment Link for the $9 Pro Template Pack goes here when Drew locks pricing.
+// Leave empty in candidate builds — buyPro() explains instead of dead-ending.
+const STRIPE_LINK = "https://buy.stripe.com/6oU9AT5oDaXS4aHaRm9R60w";
+
+const PRESETS = {
+  mfc: {
+    label: "MFC Fight Still",
+    prompt: "two goddess fighters staredown before the bell",
+    subject: "two women fighters face to face, same division, locked looks",
+    action: "intense staredown, gloves raised, weight forward, ready to strike",
+    style: "hyper-realistic, cinematic sports photography, sharp detail",
+    mood: "tense, electric, championship pressure",
+    lighting: "dramatic arena spotlights, rim light, dust in the light beams",
+    camera: "low angle, 35mm, shallow depth of field, vertical composition",
+    setting: "ancient stone coliseum, packed crowd, MFC banners, no cage, no ring ropes",
+    colors: "blue corner vs red corner, gold accents",
+    aspect: "9:16", medium: "image",
+    negative: "cartoon, CGI look, deformed hands, extra fingers, morphing face, outfit change, text, watermark, blurry",
+    extra: "small open-finger gloves, fingers visible, sweat detail, legs showing, consistent hair and outfit"
+  },
+  product: {
+    label: "Product Shot",
+    prompt: "hero product photo on a clean background",
+    subject: "single product, centered, label facing camera",
+    action: "static hero pose, slight three-quarter turn",
+    style: "commercial product photography, ultra clean, high detail",
+    mood: "premium, confident, minimal",
+    lighting: "soft studio softbox, gentle shadow, controlled reflections",
+    camera: "eye level, 85mm, sharp focus front to back",
+    setting: "seamless studio backdrop, subtle surface reflection",
+    colors: "brand colors pop against neutral background",
+    aspect: "4:5", medium: "image",
+    negative: "clutter, hands, distorted label, unreadable text, harsh shadows, watermark, low resolution",
+    extra: "space above product for headline text"
+  },
+  portrait: {
+    label: "Portrait",
+    prompt: "character portrait, looking at camera",
+    subject: "one person, head and shoulders, clear facial features",
+    action: "calm confident expression, eyes into lens",
+    style: "hyper-realistic portrait photography, natural skin texture",
+    mood: "confident, warm, magnetic",
+    lighting: "soft window light, catchlights in eyes, gentle falloff",
+    camera: "85mm, f/1.8, shallow depth of field, eye-level",
+    setting: "simple uncluttered background, soft bokeh",
+    colors: "natural skin tones, one accent color in wardrobe",
+    aspect: "4:5", medium: "image",
+    negative: "plastic skin, deformed ears, extra fingers, crossed eyes, watermark, blurry face",
+    extra: "consistent face, hair, and outfit — character lock"
+  },
+  landscape: {
+    label: "Landscape",
+    prompt: "vast landscape at golden hour",
+    subject: "sweeping natural landscape, strong foreground element",
+    action: "still scene, drifting mist, birds in distance",
+    style: "cinematic landscape photography, rich dynamic range",
+    mood: "awe, calm, ancient",
+    lighting: "golden hour sun, long shadows, atmospheric haze",
+    camera: "wide 16mm, deep focus, rule-of-thirds horizon",
+    setting: "mountains, valley, river leading into frame",
+    colors: "warm gold highlights, deep blue shadows",
+    aspect: "16:9", medium: "image",
+    negative: "people close to camera, buildings, text, watermark, oversaturated, blurry",
+    extra: "layered depth: foreground, midground, background"
+  }
+};
+
+const FIELDS = ["prompt","subject","action","style","mood","lighting","camera","setting","colors","aspect","medium","negative","extra"];
+let activePreset = "";
+
+const $ = id => document.getElementById(id);
+const toast = m => { const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2600); };
+const clean = v => (v||"").trim().replace(/\s+/g," ");
+
+function applyPreset(key){
+  const p = PRESETS[key]; if(!p) return;
+  activePreset = key;
+  FIELDS.forEach(f=>{ if(p[f]!==undefined) $(f).value=p[f]; });
+  document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("active", b.dataset.preset===key));
+  build();
+  toast(p.label+" preset loaded");
+}
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.preset)));
+
+function collect(){
+  const v={}; FIELDS.forEach(f=>v[f]=clean($(f).value));
+  const details = v.extra ? v.extra.split(",").map(s=>s.trim()).filter(Boolean) : [];
+  const obj = {
+    prompt: v.prompt,
+    subject: v.subject,
+    action: v.action,
+    style: v.style,
+    mood: v.mood,
+    lighting: v.lighting,
+    camera: v.camera,
+    setting: v.setting,
+    colors: v.colors,
+    composition: { aspect_ratio: v.aspect, orientation: v.aspect==="9:16"||v.aspect==="4:5" ? "vertical" : (v.aspect==="1:1" ? "square" : "horizontal") },
+    medium: v.medium,
+    details: details,
+    negative_prompt: v.negative,
+    meta: { tool:"Prompt to JSON", brand:"Quetzal Works", preset: activePreset||"custom", version:"candidate-1" }
+  };
+  // Drop empty strings so the JSON stays clean; keep structure fields.
+  ["prompt","subject","action","style","mood","lighting","camera","setting","colors","negative_prompt"].forEach(k=>{ if(!obj[k]) delete obj[k]; });
+  if(!obj.details.length) delete obj.details;
+  return obj;
+}
+
+function build(){
+  const obj = collect();
+  const text = JSON.stringify(obj,null,2);
+  $("out").textContent = text;
+  $("chip-preset").textContent = "preset: "+(activePreset?PRESETS[activePreset].label:"custom");
+  $("chip-fields").textContent = Object.keys(obj).length+" fields";
+  $("chip-size").textContent = new Blob([text]).size+" bytes";
+  try{ renderDialect(); }catch(e){}
+  try{ localStorage.setItem("p2j_state", JSON.stringify({activePreset, values:Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))})); }catch(e){}
+  return text;
+}
+FIELDS.forEach(f=>$(f).addEventListener("input",build));
+document.getElementById("dialect").addEventListener("change",renderDialect);
+
+function flatPrompt(){
+  const o=collect();
+  const parts=[o.prompt,o.subject,o.action,o.setting,o.style,o.lighting,o.camera,o.mood,o.colors,(o.details||[]).join(", ")].filter(Boolean);
+  let s=parts.join(", ")+" | aspect "+o.composition.aspect_ratio+" | "+o.medium;
+  if(o.negative_prompt) s+=" | negative: "+o.negative_prompt;
+  return s;
+}
+async function copyText(text,msg){
+  try{ await navigator.clipboard.writeText(text); toast(msg); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); toast(msg);
+  }
+}
+function copyJson(){ copyText(build(),"JSON copied 🪶"); }
+function copyFlat(){ copyText(flatPrompt(),"Flat prompt copied"); }
+function downloadJson(){
+  const text=build();
+  const name=(activePreset||"custom")+"-prompt.json";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),800);
+  toast("Downloaded "+name);
+}
+function surprise(){
+  // Light local parsing: keep the user's prompt as subject if subject is empty,
+  // and nudge sensible defaults without overwriting their edits.
+  const p=clean($("prompt").value);
+  if(!p){ toast("Type a short prompt first"); $("prompt").focus(); return; }
+  if(!clean($("subject").value)) $("subject").value=p;
+  if(!clean($("style").value)) $("style").value="hyper-realistic, cinematic, sharp detail";
+  if(!clean($("lighting").value)) $("lighting").value="dramatic directional light, soft shadows";
+  if(!clean($("camera").value)) $("camera").value="35mm, shallow depth of field";
+  if(!clean($("mood").value)) $("mood").value="cinematic, focused";
+  if(!clean($("negative").value)) $("negative").value="blurry, deformed hands, extra fingers, morphing, text, watermark, low quality";
+  build(); toast("Filled from your prompt — tweak any field");
+}
+function clearAll(){
+  FIELDS.forEach(f=>{ if(f!=="aspect"&&f!=="medium") $(f).value=""; });
+  activePreset=""; document.querySelectorAll(".preset").forEach(b=>b.classList.remove("active"));
+  build(); toast("Cleared");
+}
+
+const PRO_HASHES=["051fc4227893b5c039577734c951b17f0265ee57fbfa861195d368d6a561213b", "e8fd5c5129b84af86eaccbde0099f7d2dc84013ea3fad2bf66d4191315e7e736", "f0a4790dac7660f1d0626e23f06f97339333a5a06ef14db72031c6e7873a2b66", "e53fc0606f5766a49ff2b8b03749eb68da312daad07a3c1e450c845004288e71", "684569fc79d8c1336eff3156833271a8a451a537c674138194bdac106d838f68", "7bb240b06976a56a07f69aaa12c5c135279ba1ff571b81e4215bd035bc0df3cf", "d88cae549f7d1ed8e66491c2e485c12eacfbc4bd6eac7a4b040798dfe6279f4e", "0f83d74615afb00e72cacc57bf1e89339c2d296c280a7fa956329c1225cb4946", "b47b602e6510d95dd927aff138d9bcac31b5c400baf8872a05a77b45840fdb13", "ce66745c99e2b0bad5dacba5d7e2df64a16963d1daf21156b386499d2b4aa38e", "d2818bb3e4ecb3d867f70c3b0d952d8fe95829108003c8bfcadebf3037b0908e", "4151cf2b9ef2b82837d16bb29e0349ce7bfff3e7ca09f20e22e54126ca1158c9", "8086d3fcd066fc360dbdd2a880a44b4373656be015d51bedcc625df5d6bf6a7f", "e3e9842bd00b63dddb661d4c2c7d59d8906198827f423fa86b3b4d5b8f264817", "0c64fbbc4355b438c9f15fc9cbd7b7745a744678da0343a40b1b4ea2dc07b02c", "5963feeb78d5cd8018d68551f5815310c8e6c155cb27cdc1f8a31d9b74936cdc", "87518e83ccbf505e9a526e46ee0c50d683df5274b07df80a6aba3fcf35cb75e9", "46cd19f8198dd9dd1fbaebb4630e997d5ebc9d74371af929a4031972800b7bd0", "2bcd45e70c387b4fd2c8658ffdd5c14391057810e3f6c4ac9fc76b3f325bf3f2", "5f68537e4b650dd60e0d3eae24bee0900785161b0b69f97cd408b3a0e93c6093", "f4c9ec2b45605a01a12a0a485f4368ec3bd046f8c3002ba0e04509de683bab1c", "4dde76920f1352b3adbf65160a4a4a8f796bc6c935fde847bde2d987e60ed14f", "77b3f32793f93420ee4da95f07eb74437ae4034cef3772787df47111693a89aa", "2dbc42ed031e8709f854ec713c8b3c29bd65feceaa79b0539cdc9c7a42add083", "e34d656215f8f734ec1cd33fe1c2322d147eb1d98733ade451f505b36860426c", "7ba42fec7399186dcad1be33a92d6689eae35412641c3236580fe9ee902b6214", "d0eb39e53d795b2394e34b02ade1a56c317a4a818e5aa9b04eb977c1d9c509a1", "1a3a882cca3ac7f384c01382cedccee70d679613741f70fd7f4bae15ff9b74c5", "6e2b61a401489ca4eee24ed03fddeecf4166bed4498eb25d0f26621720b92133", "28ded4be672e2917d3189a1d3246226e53f04e738debe35d39c35fce0db5ffa9", "5c19835f328014f66ccf98c6832eefd8535ec2edca80470c27ad987524c3f124", "6998faeba808485f892f8a692c2e28bf8ed5b65ee47dde8adca90784232169fc", "1b18541ea66c58ac4c57f9eca1e604ad72014f494bbc22a3d4c3b4bb7021b291", "ad73887ad6bd2fb007a925b3d912ccadfd1b1e89bfa9fec3e6ed2ab85aa0ed99", "39f792b8893242d51074f45161afdfdba0c58bae52f74705e111e0da451123bb", "fb2ae2fc371d3145c297322e2cddc69f562cc7efa2685af75fe5e942432fca93", "9261304c1a2ae98ff97ceb4f3c36ee4084fb0586d206a520092c788801792bed", "539b4562d142550eab8a155613478a06a01705a9eabc6d6f59ad774c362c032d", "f455c62a8bdb5ebb293bb5e4ae7316e340d64587c9a6109f674a589f420d87ea", "a1cae3638167f9a3db369c9586f6a4a401528849a4064c36c0276148b833e799", "c50768c0e5a2872d71fe5e4fb0d2806fc1ad5b4913829882a20def255582bdfb", "235fc44ef298062b2865fbe51bee119719ab0cfa7f813f6e5b1c5163d12ee944", "c7b7e3bbbcd85a369c8cbe5e8246d9c045dae3aa7a35f0d77be8fe2c5b5e334a", "acaccaad77cd90573983c5e145d9a73250ac50ed1be960b05ff5e9bc26e6d4ca", "43ac38128fe6d4d4e35e92c5d30301942bd5b37c2022193a672c2552ddaad45d", "78169656ed478cb8bd3ff564e1e45c628e84e23baa304fe934eb36632a6b76b9", "a6e859a19144ca05ce5bbe6272690e1111cca5122983731fcd3fde2cb817e718", "06a4ace2cb2909c227d014a84006994ba3b86d324d0369d8b74ab16ba0dca5a3", "43ce3f9034fdfd049c97e88e254b7b7d84d1cd4c5b67abec44b418d225d99247", "6abcff790e3a9aabd469878f65c500f4d61a866bd4e5cba38ddc22c335386013", "8bf8555ed1d251d59a241292d0043cc856b0fbfc46efb5685c54c19b4d9b2c6d", "a32792152704e7933b9f60e7a0f17a7206be1806d5fcc1cb8a04e84122c1a6b4", "1acdf074d09f6ebc5fb4524f14a60ec57577259dcda6b880a27ac96002294c26", "af0e5baa105a70e961b09e612737c5c09c8449cfd8d04feb8737687f447ee2ce", "e816826ea661bf38bcfd6ed1322aef1205ddf15ed483f446f7db4afc13d8a806", "ed984718c7711fd33c3c90989244ced7b3a3a7a2a44c7fe4f54db24415ab9ce4", "b2ef3de2f6871d73af2065eebe0cfc95d59cc3789a11b2a62f91812a59c1fc54", "725b4be2218239f33c998024cfe4efd5d639db20af2c8670968e489ad99994e2", "236d17833f34c4e4a0f2cafa31d532332d8654550153c64234a0ee7cb97ed692", "e43cfc5868c808952b3f1723c3bd050106956eaf09f401998553f233efb9bb96"];
+let isPro=localStorage.getItem('p2j_pro')==='1';
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function unlockPro(){const c=$("unlock-code").value.trim().toUpperCase();
+ if(!c)return toast("Enter your unlock code.");
+ if(PRO_HASHES.includes(await sha256(c))){isPro=true;localStorage.setItem('p2j_pro','1');
+  toast("⭐ Pro unlocked. Thank you!");renderPro();}
+ else toast("That code did not match. Check and retry.")}
+function needPro(){toast("⭐ Pro feature — unlock with your code above.");return false}
+const T=(label,prompt,subject,action,style,mood,lighting,camera,setting,colors,aspect,medium,negative,extra)=>
+ ({label,prompt,subject,action,style,mood,lighting,camera,setting,colors,aspect,medium,negative,extra});
+const NEG="blurry, deformed hands, extra fingers, morphing face, outfit change, text, watermark, low quality";
+const PRO_TEMPLATES=[
+T("🥊 MFC Walkout","fighter walkout to the arena","one woman fighter in locked kit and colors","walking through crowd tunnel, gloves up, pyro behind","hyper-realistic, cinematic sports photography","electric, regal","spotlights, pyro glow, haze","tracking low angle, 35mm, vertical","ancient coliseum tunnel to arena floor, packed crowd, MFC banners","fighter corner colors, gold accents","9:16","video",NEG+", cage, ring ropes","small open-finger gloves, fingers visible, consistent hair/outfit"),
+T("🥊 MFC Staredown","championship staredown","two women fighters face to face, same division","foreheads close, gloves raised, unblinking","hyper-realistic, cinematic","tense, championship pressure","dramatic arena spotlights, rim light","low angle close, 50mm, vertical","stone coliseum, MFC mat and banners, no cage","blue vs red, gold accents","9:16","image",NEG,"sweat detail, dust in light beams"),
+T("💥 MFC KO Finish","head-kick knockout finish","one fighter landing clean head kick, opponent falling","shin to head at apex, opponent collapsing, crowd erupting","hyper-realistic, cinematic sports action","explosive, decisive","arena spotlights, flash bursts","side angle frozen peak action, 35mm, vertical","coliseum arena floor, MFC banners","blue vs red kits","9:16","video",NEG+", gore","bruising visible, damage sold, consistent kits"),
+T("🏆 MFC Winner Call","winner announced","victorious fighter, referee raising her hand","arm raised, head back, confetti falling","hyper-realistic, cinematic","triumphant, emotional","golden arena light, confetti sparkle","low hero angle, vertical","coliseum center, jumbotron, packed crowd","winner corner colors, gold confetti","9:16","image",NEG,"bruised but standing tall, belt over shoulder"),
+T("📦 Product Hero","hero product shot","single product centered, label to camera","static three-quarter hero pose","commercial product photography, ultra clean","premium, minimal","softbox studio, gentle shadow","eye level 85mm sharp","seamless backdrop, subtle reflection","brand colors on neutral","4:5","image","clutter, hands, distorted label, watermark","headline space above"),
+T("📱 UGC Ad","authentic UGC ad frame","creator holding product at arm's length","talking to camera, genuine smile, pointing at product","smartphone photo, natural, unpolished","friendly, trustworthy","bright window light","front camera selfie angle, vertical","real kitchen/living room background","natural tones","9:16","video","studio look, plastic skin, watermark","captions space at bottom"),
+T("💿 Album Cover","album cover art","artist portrait with symbolic prop","looking past camera, wind in hair","editorial photography, bold color grade","iconic, moody","dramatic side light","medium format, square crop","minimal backdrop with texture","two-tone palette","1:1","image",NEG,"title space at top, no text rendered"),
+T("🎮 Game Sprite","game character sprite","full-body game character, clear silhouette","idle stance, weapon lowered","stylized game art, clean shapes, readable at small size","bold, adventurous","flat game lighting, rim light","orthographic side view","transparent/plain background","vivid character palette","1:1","image","photorealistic, cluttered background, text","consistent design, turntable-ready"),
+T("🧍 Character Sheet","character reference sheet","same character front/side/back views","neutral T-pose variations","clean concept art, consistent proportions","professional, clear","even neutral lighting","orthographic, eye level","plain light background","locked outfit colors","16:9","image","different faces per view, morphing outfit, text","face/hair/outfit identical in every view"),
+T("🔷 Logo Concept","logo mark concept","single bold geometric symbol","centered mark, generous negative space","vector logo design, flat, scalable","confident, timeless","flat, no gradients unless specified","straight-on","plain background","one or two colors max","1:1","image","photorealistic, busy detail, mockup, text","works at favicon size"),
+T("🍔 Food Shot","mouth-watering food photo","plated dish, steam rising","fork lifting first bite, cheese pull","food photography, macro detail","indulgent, fresh","warm window light, soft shadows","45-degree angle, shallow depth","rustic table, linen napkin","warm appetizing tones","4:5","image","plastic food look, clutter, watermark","steam, glisten, fresh herbs"),
+T("🏠 Real Estate","bright home interior","open-plan living room, staged","still scene, curtains open","architectural photography, HDR clean","airy, welcoming","daylight flooding windows","wide 16mm, straight verticals","modern home interior","warm neutrals, wood accents","16:9","image","people, clutter, distorted walls, watermark","leading lines, depth"),
+T("👗 Fashion Editorial","fashion editorial shot","model in statement outfit","dynamic stride, fabric in motion","high-fashion editorial, sharp","fierce, elegant","hard directional light, deep shadow","low angle, 35mm, vertical","urban architecture backdrop","bold outfit vs muted city","9:16","image",NEG,"consistent face/hair, legs showing"),
+T("🌸 Anime Key Visual","anime key visual","anime hero with signature weapon","dramatic pose, energy effects","anime key visual, cel shading, detailed background","epic, emotional","sunset backlight, lens flare","dynamic low angle, vertical","ruined shrine, cherry blossoms","vivid saturated palette","9:16","image","photorealistic, deformed hands, text","clean line art, poster composition"),
+T("🌆 Cyberpunk City","cyberpunk street scene","lone figure in neon alley","walking toward camera, coat flowing","cinematic cyberpunk, rain reflections","noir, electric","neon pink/cyan, wet pavement glow","35mm street level, vertical","dense futuristic alley, holograms","pink, cyan, black","9:16","video","daylight, clean suburb, watermark","steam, reflections, signage shapes no readable text"),
+T("⚔️ Fantasy Knight","golden knight portrait","knight in gold plate armor, red cape","sword grounded, both hands on pommel","hyper-realistic fantasy photography","noble, solemn","cathedral god-rays","low hero angle, vertical","gothic cathedral interior","gold, crimson, stone grey","9:16","image",NEG,"cross engravings, consistent armor"),
+T("🎃 Horror Poster","horror movie poster frame","shadowy figure in doorway","standing motionless, head tilted","cinematic horror, film grain","dread, silence","single practical light, deep blacks","slow push-in feel, vertical","decaying hallway","desaturated green-black","9:16","image","bright, cheerful, gore, text","negative space for title"),
+T("📚 Kids Book Page","children's book illustration","small animal hero and friends","sharing a picnic under a tree","soft watercolor children's illustration","gentle, joyful","warm afternoon glow","eye-level with characters","meadow, rounded trees","pastel palette","4:5","image","scary, photorealistic, text","consistent characters, storybook borders"),
+T("🏟️ Sports Poster","sports poster hero shot","athlete mid-action, ball in frame","peak jump/throw moment","sports advertising photography, dramatic","powerful, iconic","stadium floodlights, rim light","low angle, frozen motion, vertical","stadium crowd bokeh","team colors vs dark background","9:16","image",NEG,"poster negative space, no text"),
+T("✈️ Travel Reel","travel reel opening frame","traveler overlooking landmark","arms open to the view, wind in clothes","cinematic travel video, drone feel","free, awe","golden hour","slow orbit, vertical","iconic landmark vista","warm gold, teal shadows","9:16","video","crowds blocking view, watermark","hook frame in first second")];
+function renderPro(){
+ $("pro-status").textContent=isPro?"⭐ Pro active on this device. Dialects + 20 templates unlocked."
+  :"Have a code from your purchase email? Enter it above. Locked items show 🔒.";
+ $("tplgrid").innerHTML=PRO_TEMPLATES.map((t,i)=>
+  '<button type="button" class="tpl" onclick="applyTemplate('+i+')">'+(isPro?"":"🔒 ")+t.label+'</button>').join("");
+ renderDialect();
+}
+function applyTemplate(i){if(!isPro)return needPro();const t=PRO_TEMPLATES[i];
+ activePreset="";document.querySelectorAll(".preset").forEach(b=>b.classList.remove("active"));
+ FIELDS.forEach(f=>{if(t[f]!==undefined)$(f).value=t[f]});
+ build();renderDialect();toast(t.label+" template loaded ⭐");
+ window.scrollTo({top:0,behavior:"smooth"});}
+function dialectObject(){
+ const o=collect(),d=$("dialect").value;
+ const flat=[o.prompt,o.subject,o.action,o.setting,o.style,o.lighting,o.camera,o.mood,o.colors,(o.details||[]).join(", ")].filter(Boolean).join(", ");
+ if(d==="kling")return {model:"kling",prompt:flat,negative_prompt:o.negative_prompt||"",aspect_ratio:o.composition.aspect_ratio,duration:5,mode:"professional",cfg_scale:0.5};
+ if(d==="hailuo")return {model:"hailuo-minimax",prompt:flat+" [camera: "+(o.camera||"static")+"]",negative_prompt:o.negative_prompt||"",aspect_ratio:o.composition.aspect_ratio,duration:6};
+ if(d==="pixverse")return {model:"pixverse",prompt:flat,negative_prompt:o.negative_prompt||"",aspect_ratio:o.composition.aspect_ratio,quality:"1080p",motion_mode:"normal",duration:5};
+ if(d==="flow")return {model:"flow-veo",scene:o.setting||"",subject:o.subject||o.prompt||"",action:o.action||"",camera:o.camera||"",lighting:o.lighting||"",mood:o.mood||"",style:o.style||"",aspect_ratio:o.composition.aspect_ratio,audio:"ambient sound, no dialogue unless specified",negative_prompt:o.negative_prompt||""};
+ if(d==="grok")return {model:"grok-imagine",prompt:flat,aspect_ratio:o.composition.aspect_ratio,negative_prompt:o.negative_prompt||""};
+ return o;
+}
+function renderDialect(){const el=$("dialect-out");if(!el)return;
+ const d=$("dialect").value;
+ el.textContent=(d!=="universal"&&!isPro)?"🔒 Dialect output is Pro. Universal JSON above stays free."
+  :JSON.stringify(dialectObject(),null,2);}
+function copyDialect(){if($("dialect").value!=="universal"&&!isPro)return needPro();
+ copyText(JSON.stringify(dialectObject(),null,2),"Dialect output copied ⭐")}
+function downloadDialect(){if($("dialect").value!=="universal"&&!isPro)return needPro();
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(dialectObject(),null,2)],{type:"application/json"}));
+ a.download=$("dialect").value+"-prompt.json";a.click();toast("Downloaded dialect JSON")}
+
+function buyPro(){
+  if(STRIPE_LINK){ window.open(STRIPE_LINK,"_blank","noopener,noreferrer"); }
+  else toast("Pro checkout not wired yet — candidate build. Drew locks price first.");
+}
+
+// Restore last session, else start on the MFC preset so first paint shows value.
+(function init(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("p2j_state")||"null");
+    if(saved && saved.values){
+      FIELDS.forEach(f=>{ if(saved.values[f]!==undefined) $(f).value=saved.values[f]; });
+      activePreset=saved.activePreset||"";
+      document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("active",b.dataset.preset===activePreset));
+      build(); renderPro(); return;
+    }
+  }catch(e){}
+  applyPreset("mfc"); renderPro();
+})();
+
+(function(){if(new URLSearchParams(location.search).get('unlocked')){setTimeout(()=>{try{toast('Payment received — enter your unlock code sent after payment.')}catch(e){}},600);history.replaceState({},'',location.pathname);}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PersonaTrivia — The Host Changes Everything</title>
+<meta name="description" content="A trivia game where the host's personality changes the whole experience. Hype man, stern professor, pirate, robot, or grandmother — same questions, five different shows.">
+<meta property="og:title" content="PersonaTrivia">
+<meta property="og:description" content="Pick your host. Same questions, five different shows.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;min-height:100vh}
+  header{padding:18px 16px 10px;text-align:center}
+  h1{margin:0;color:#fff;font-size:30px;letter-spacing:.5px}
+  h1 .q{color:#22d3ee}
+  .tag{color:#94a3b8;font-size:13px;margin-top:4px}
+  main{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 16px}
+  .stat{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:8px 14px;text-align:center;min-width:84px}
+  .stat b{display:block;color:#fff;font-size:18px}
+  .stat span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#94a3b8}
+  h2{color:#fff;font-size:16px;margin:22px 0 10px}
+  .hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+  .host{background:#0f172a;border:2px solid #1e293b;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;color:#e2e8f0;font:inherit;transition:border-color .15s,transform .1s}
+  .host:active{transform:scale(.97)}
+  .host.sel{border-color:#22d3ee;background:rgba(34,211,238,.08)}
+  .host .face{font-size:36px;display:block}
+  .host .nm{display:block;font-weight:800;color:#fff;font-size:13px;margin-top:6px}
+  .host .ds{display:block;font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.35}
+  .host.locked{opacity:.75;border-style:dashed}
+  .cats{display:flex;gap:8px;flex-wrap:wrap}
+  .cat{background:#0f172a;border:1px solid #1e293b;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#cbd5e1;font:inherit}
+  .cat.sel{border-color:#f59e0b;color:#fbbf24;background:rgba(245,158,11,.08)}
+  .big{display:block;width:100%;margin-top:22px;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;font-size:17px;font-weight:900;letter-spacing:.5px;cursor:pointer;font:inherit}
+  .big:active{transform:scale(.99)}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:18px}
+  .hostline{display:flex;gap:12px;align-items:flex-start;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);border-radius:14px;padding:12px;margin-bottom:14px}
+  .hostline .face{font-size:32px;line-height:1}
+  .hostline p{margin:0;font-size:14px;line-height:1.45}
+  .hostline .who{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#22d3ee;font-weight:800}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:8px;font-weight:700}
+  .bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:16px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#f59e0b);width:100%;transition:width .2s linear}
+  .qtext{color:#fff;font-size:20px;font-weight:800;line-height:1.35;margin:0 0 16px}
+  .ans{display:block;width:100%;text-align:left;background:#0A0E17;border:1px solid #334155;border-radius:14px;padding:14px;margin:8px 0;color:#e2e8f0;font-size:15px;font-weight:600;cursor:pointer;font:inherit}
+  .ans:active{transform:scale(.99)}
+  .ans.right{border-color:#22c55e;background:rgba(34,197,94,.12);color:#bbf7d0}
+  .ans.wrong{border-color:#ef4444;background:rgba(239,68,68,.12);color:#fecaca}
+  .ans:disabled{cursor:default;opacity:.92}
+  .next{margin-top:14px}
+  .hidden{display:none!important}
+  .premium{margin-top:26px;border:1px dashed #f59e0b;border-radius:18px;padding:16px;background:rgba(245,158,11,.05)}
+  .premium h2{margin-top:0;color:#fbbf24}
+  .premium p{font-size:13px;color:#cbd5e1;line-height:1.5}
+  .buy{background:linear-gradient(135deg,#d97706,#b45309)}
+  .end{text-align:center}
+  .end .score{font-size:52px;font-weight:900;color:#fff;margin:8px 0}
+  .row{display:flex;gap:10px}.row .big{flex:1}
+  .ghost{background:#1e293b}
+  footer{text-align:center;color:#64748b;font-size:11px;padding:0 16px 28px;line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;max-width:90vw;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎭 Persona<span class="q">Trivia</span></h1>
+  <div class="tag">Same questions. Eight different shows. Pick your host.</div>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><b id="st-best">0</b><span>Best score</span></div>
+    <div class="stat"><b id="st-xp">0</b><span>Total XP</span></div>
+    <div class="stat"><b id="st-games">0</b><span>Shows played</span></div>
+  </div>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <h2>1 · Choose your host</h2>
+    <div class="hosts" id="hosts"></div>
+
+    <h2>2 · Choose a category</h2>
+    <div class="cats" id="cats"></div>
+
+    <button class="big" onclick="startGame()">▶ &nbsp;START THE SHOW · 10 QUESTIONS</button>
+    <p class="tag" style="text-align:center;margin-top:10px">20 seconds a question · streaks pay bonus points · speed pays too</p>
+
+    <div class="premium">
+      <h2>⭐ Premium Hosts + Packs — $4.99</h2>
+      <p>Unlock three more hosts — <b>🕵️ The Noir Detective</b> (every answer is a clue), <b>🌟 The Game Show Legend</b> (catchphrases included), and <b>👽 The Alien Ambassador</b> (studying your species) — plus 200 extra questions across Movies, Music, Texas, and Space packs.</p>
+      <button class="big buy" id="buy-btn" onclick="buyPremium()">UNLOCK PREMIUM · $4.99</button>
+      <p style="margin-top:14px">Already bought? Enter your unlock code:</p>
+      <div style="display:flex;gap:8px"><input id="code-input" placeholder="PT-XXXX-XXXX" autocomplete="off" style="flex:1;background:#0A0E17;border:1px solid #334155;border-radius:12px;padding:12px;color:#fff;text-transform:uppercase">
+      <button class="cat" onclick="redeemCode()">Redeem</button></div>
+      <p id="premium-status" class="tag"></p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="view-game" class="hidden">
+    <div class="card">
+      <div class="hostline"><span class="face" id="g-face"></span><div><div class="who" id="g-who"></div><p id="g-line"></p></div></div>
+      <div class="meta"><span id="g-prog"></span><span id="g-score"></span><span id="g-streak"></span></div>
+      <div class="bar"><i id="g-bar"></i></div>
+      <p class="qtext" id="g-q"></p>
+      <div id="g-ans"></div>
+      <button class="big next hidden" id="g-next" onclick="nextQ()">NEXT →</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="view-end" class="hidden">
+    <div class="card end">
+      <div class="hostline" style="text-align:left"><span class="face" id="e-face"></span><div><div class="who" id="e-who"></div><p id="e-line"></p></div></div>
+      <div class="score" id="e-score">0</div>
+      <p class="tag" id="e-detail"></p>
+      <div class="row">
+        <button class="big" onclick="startGame()">↻ SAME HOST, NEW SHOW</button>
+        <button class="big ghost" onclick="goHome()">CHANGE HOST</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>PersonaTrivia · a Quetzal Works candidate build<br>Progress saves on this device. Clearing browser data clears your best score.</footer>
+<div id="toast" class="hidden"></div>
+
+<script>
+// ---------- Premium placeholder: paste the Stripe Payment Link here when created ----------
+const STRIPE_LINK = "https://buy.stripe.com/7sY4gz4kzfe89v14sY9R60v"; // e.g. "https://buy.stripe.com/..." — empty = teaser only, no charge possible
+
+// ---------- Hosts ----------
+const HOSTS = [
+ {id:"hype", face:"🔥", name:"Hype Man", desc:"Maximum volume. Zero chill.",
+  intro:["LET'S GOOOO! Ten questions, one legend — YOU!","Energy UP, doubts DOWN. We ride NOW!"],
+  ask:["Okay okay okay — {q}","Big moment, big brain — {q}","No pressure, just GLORY — {q}"],
+  right:["BOOM! THAT'S WHAT I'M TALKING ABOUT!","UNSTOPPABLE! The crowd is on its FEET!","YES YES YES! Certified genius behavior!"],
+  wrong:["Shake it off, champ — legends miss sometimes!","Ooh, that one stung. NEXT PLAY, let's go!","Even MVPs drop a pass. We bounce BACK!"],
+  streak:["{n} IN A ROW?! You're a PROBLEM out here!","HEAT CHECK: {n} straight! Somebody call the fire department!"],
+  timeout:["Time's up! The clock wins that round — not the next one!"],
+  endGood:["CHAMPION PERFORMANCE! Frame that score!"],
+  endMid:["Solid show! Run it back and go for the crown!"],
+  endLow:["Warm-up show! The comeback starts next game!"]},
+ {id:"prof", face:"🎓", name:"Stern Professor", desc:"Disappointed already.",
+  intro:["Sit up straight. Ten questions. I expect rigor.","We begin. Notes away. This is not a group project."],
+  ask:["Question. {q}","Attend carefully. {q}","From the syllabus, naturally. {q}"],
+  right:["Correct. As it should be.","Acceptable. Do not let it go to your head.","Precisely right. Rare, but noted."],
+  wrong:["Incorrect. The reading was assigned for a reason.","No. We covered this. Allegedly.","Wrong. I shall pretend not to be surprised."],
+  streak:["{n} consecutive. Perhaps you did study.","A streak of {n}. The curve is nervous."],
+  timeout:["Time expired. Indecision is also an answer — a poor one."],
+  endGood:["An exemplary performance. I may mention you to the department."],
+  endMid:["Passing. Barely distinguished, but passing."],
+  endLow:["Office hours. Tuesday. Bring questions and humility."]},
+ {id:"pirate", face:"🏴‍☠️", name:"The Pirate", desc:"Answers be treasure, matey.",
+  intro:["Ahoy! Ten questions between ye and the gold!","Hoist the sails, ye trivia sailor! Treasure awaits!"],
+  ask:["Tell me true, matey — {q}","Chart this course — {q}","The map says X marks… {q}"],
+  right:["Yo ho! Ye found the treasure!","Aye! Sharp as a cutlass, ye are!","Gold doubloons for that one, matey!"],
+  wrong:["Arrr, ye sailed straight into the rocks.","That answer be feedin' the fishes now.","Missed the island entirely, ye did."],
+  streak:["{n} in a row! The seven seas fear ye!","A streak o' {n}! Captain material, ye be!"],
+  timeout:["The tide waited for no one, matey."],
+  endGood:["A haul worthy of legend! The crew sings yer name!"],
+  endMid:["Decent plunder. The big chest still be out there."],
+  endLow:["We sail again at dawn. Sharpen yer wits, matey."]},
+ {id:"robot", face:"🤖", name:"The Robot", desc:"Emotion module: optional.",
+  intro:["GREETINGS, HUMAN. TEN QUERIES LOADED. BEGIN.","TRIVIA PROTOCOL INITIATED. GOOD LUCK IS NOT A VARIABLE."],
+  ask:["QUERY: {q}","PROCESSING. {q}","INPUT REQUIRED. {q}"],
+  right:["CORRECT. YOUR NEURAL NETWORK PERFORMS ADEQUATELY.","AFFIRMATIVE. POINTS ALLOCATED.","MATCH FOUND. EFFICIENCY NOTED."],
+  wrong:["INCORRECT. ERROR LOGGED WITHOUT JUDGMENT. MOSTLY.","NEGATIVE. RECALIBRATE AND CONTINUE.","ANSWER REJECTED. HUMANS: FASCINATING."],
+  streak:["{n} CONSECUTIVE CORRECT. STATISTICALLY IMPRESSIVE.","STREAK {n}. UPGRADING YOUR DESIGNATION."],
+  timeout:["TIMEOUT. SILENCE INTERPRETED AS 'NO'."],
+  endGood:["PERFORMANCE: EXCEPTIONAL. YOU MAY KEEP YOUR PLANET."],
+  endMid:["PERFORMANCE: WITHIN ACCEPTABLE PARAMETERS."],
+  endLow:["PERFORMANCE: SUBOPTIMAL. RECOMMEND: RETRY."]},
+ {id:"gran", face:"👵", name:"Grandmother", desc:"Proud of you either way, sweetie.",
+  intro:["Come in, sweetie, sit down. Ten questions, and there's pie after.","Oh, I just know you'll do wonderful, honey."],
+  ask:["Now think, dear — {q}","You know this one, sweetie — {q}","Take your time, honey — {q}"],
+  right:["That's my smart one! I always said so!","See? Bright as a button, you are.","Oh, wonderful! I'm telling the whole bridge club."],
+  wrong:["That's alright, dear. Even Einstein had off days.","Never mind, sweetie. Have a cookie, try the next.","Oh hush, one wrong answer never hurt anybody."],
+  streak:["{n} in a row! Just like your grandfather, sharp as a tack.","Look at you go, {n} straight! I'm so proud I could burst."],
+  timeout:["Oh, time ran out, dear. No fuss, on we go."],
+  endGood:["What a performance! I'm putting this score on the fridge."],
+  endMid:["Lovely effort, sweetie. Pie either way."],
+  endLow:["You tried your best and that's what matters. More pie?"]}
+];
+const PREMIUM_HOSTS = [
+ {id:"noir", face:"🕵️", name:"Noir Detective", desc:"Premium · every answer's a clue",
+  intro:["The city was raining questions. I lit a cigarette of pure logic. Ten cases, kid.","Name's irrelevant. The answers matter. Sit down, we talk."],
+  ask:["Here's the case file — {q}","A witness whispered this one — {q}","Follow the evidence — {q}"],
+  right:["Case cracked. You'd make a decent partner.","Clean deduction. The truth likes you.","Bingo. Somewhere, a villain just got nervous."],
+  wrong:["Wrong alley, kid. The truth was two doors down.","That alibi didn't hold up.","A red herring. Even I fell for one once. Once."],
+  streak:["{n} straight. The precinct's taking notes.","A streak of {n}. You're reading this city like a confession."],
+  timeout:["Silence. In my business, silence is an answer — just not the right one."],
+  endGood:["Top-shelf work. This case goes in the good drawer."],
+  endMid:["You walked out alive. In this town, that's a win."],
+  endLow:["Rough night, kid. The city forgives. Eventually."]},
+ {id:"legend", face:"🌟", name:"Game Show Legend", desc:"Premium · catchphrases included",
+  intro:["WELCOME BACK, AMERICA! Ten questions, one champion, and a studio audience going WILD!","It's the show where brains meet destiny — let's PLAY!"],
+  ask:["For the points, here's your question — {q}","The board lights up! {q}","Audience, quiet please… {q}"],
+  right:["THAT'S CORRECT! Somebody cue the confetti!","YES! And the crowd goes absolutely BANANAS!","Right answer, right person, right MOMENT!"],
+  wrong:["Ooh, so close! The board says no, but we still love you!","Not this time — but champions are made in the comeback!","The buzzer is cruel, folks. Shake it off!"],
+  streak:["{n} IN A ROW! We're witnessing HISTORY, folks!","A streak of {n}! The producers are speechless!"],
+  timeout:["Time! The clock steals that one — drama, folks, pure drama!"],
+  endGood:["A LEGENDARY performance! Hall of Fame material!"],
+  endMid:["A fantastic show! The rematch will be must-see TV!"],
+  endLow:["Every legend has a first episode. Yours starts now!"]},
+ {id:"alien", face:"👽", name:"Alien Ambassador", desc:"Premium · studying your species",
+  intro:["Greetings, Earth contestant. Our council observes your cognition. Ten queries.","We come in peace, and also in trivia. Commence."],
+  ask:["Query from the mothership — {q}","Our archives request clarification — {q}","For science, human — {q}"],
+  right:["Correct. Your species continues to impress the council.","Affirmative. We shall report this intelligence home.","Precisely. Perhaps Earth is ready after all."],
+  wrong:["Incorrect. Fascinating. We have logged this human error.","Not quite. Even our probes miss occasionally.","Wrong, but charmingly so. Continue."],
+  streak:["{n} consecutive. The council is… applauding? We think.","Streak {n}. Upgrading Earth's classification."],
+  timeout:["No transmission received. We assume deep thought."],
+  endGood:["Exceptional. First contact is officially a success."],
+  endMid:["Adequate-to-promising. Earth remains on our nice list."],
+  endLow:["We shall return in 100 years. Study meanwhile, human."]}
+];
+
+// ---------- Question bank (original) ----------
+// [category, question, [answers...], correctIndex]
+const BANK = [
+// Science
+["Science","Which planet has the largest ring system?",["Jupiter","Saturn","Uranus","Neptune"],1],
+["Science","What gas do plants absorb from the air to make food?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2],
+["Science","How many legs does a spider have?",["Six","Eight","Ten","Twelve"],1],
+["Science","What force keeps your feet on the ground?",["Magnetism","Friction","Gravity","Inertia"],2],
+["Science","Which part of the cell is known as its powerhouse?",["Nucleus","Ribosome","Mitochondrion","Golgi body"],2],
+["Science","At what temperature Celsius does water boil at sea level?",["90°","95°","100°","110°"],2],
+["Science","Which blood cells carry oxygen around the body?",["White cells","Red cells","Platelets","Plasma cells"],1],
+["Science","What is the chemical symbol for gold?",["Gd","Go","Au","Ag"],2],
+["Science","Which organ in the human body produces insulin?",["Liver","Pancreas","Spleen","Kidney"],1],
+["Science","Sound travels fastest through which of these?",["Air","Water","Steel","Vacuum"],2],
+["Science","Which vitamin does your skin make from sunlight?",["Vitamin A","Vitamin B12","Vitamin C","Vitamin D"],3],
+// History
+["History","In which year did humans first land on the Moon?",["1959","1965","1969","1975"],2],
+["History","The Great Wall was built primarily to defend against invasions from which direction?",["South","North","East","West"],1],
+["History","Which ancient civilization built the pyramids of Giza?",["Romans","Greeks","Egyptians","Aztecs"],2],
+["History","Who was the first President of the United States?",["John Adams","Thomas Jefferson","George Washington","Abraham Lincoln"],2],
+["History","The printing press with movable type is credited to whom?",["Leonardo da Vinci","Johannes Gutenberg","Isaac Newton","Galileo Galilei"],1],
+["History","Which ship famously sank on its maiden voyage in 1912?",["Lusitania","Queen Mary","Titanic","Britannic"],2],
+["History","World War II ended in which year?",["1943","1944","1945","1947"],2],
+["History","Which empire was ruled by Julius Caesar?",["Greek","Roman","Persian","Ottoman"],1],
+["History","The first Olympic Games were held in which country?",["Italy","Greece","France","Egypt"],1],
+["History","Which country gave the Statue of Liberty to the United States?",["Britain","Spain","France","Italy"],2],
+["History","Who painted the ceiling of the Sistine Chapel?",["Raphael","Michelangelo","Rembrandt","Donatello"],1],
+// Geography
+["Geography","Which is the longest river in the world?",["Amazon","Yangtze","Mississippi","Nile"],3],
+["Geography","What is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],2],
+["Geography","Which desert is the largest hot desert on Earth?",["Gobi","Sahara","Mojave","Kalahari"],1],
+["Geography","Mount Everest sits on the border of Nepal and which other region?",["India","Bhutan","Tibet (China)","Pakistan"],2],
+["Geography","Which U.S. state is known as the Lone Star State?",["Arizona","Texas","Nevada","Oklahoma"],1],
+["Geography","The Strait of Gibraltar separates Spain from which country?",["Algeria","Morocco","Tunisia","Portugal"],1],
+["Geography","Which country has the most natural lakes?",["Russia","USA","Canada","Finland"],2],
+["Geography","What is the smallest continent by land area?",["Europe","Australia","Antarctica","South America"],1],
+["Geography","Which ocean is the largest?",["Atlantic","Indian","Arctic","Pacific"],3],
+["Geography","The Danube River flows through which capital city?",["Prague","Vienna","Warsaw","Berlin"],1],
+["Geography","Which African country was formerly known as Abyssinia?",["Sudan","Ethiopia","Eritrea","Somalia"],1],
+// Sports
+["Sports","How many players does a soccer team field at once?",["9","10","11","12"],2],
+["Sports","In tennis, a score of zero is called what?",["Nil","Love","Duck","Ace"],1],
+["Sports","Which country invented table tennis?",["China","Japan","England","USA"],2],
+["Sports","A marathon is approximately how many miles?",["13","20","26","31"],2],
+["Sports","In basketball, how many points is a shot from beyond the arc worth?",["2","3","4","5"],1],
+["Sports","Which boxer was known as 'The Greatest'?",["Joe Frazier","Muhammad Ali","Mike Tyson","Sugar Ray Leonard"],1],
+["Sports","The World Cup trophy is contested in which sport?",["Rugby","Cricket","Soccer","Hockey"],2],
+["Sports","How many rings appear on the Olympic flag?",["Four","Five","Six","Seven"],1],
+["Sports","In golf, one stroke under par on a hole is called a…",["Bogey","Eagle","Birdie","Albatross"],2],
+["Sports","Which city hosted the first modern Olympic Games in 1896?",["Rome","Athens","Paris","London"],1],
+["Sports","A 'slam dunk' is a move in which sport?",["Volleyball","Basketball","Badminton","Handball"],1],
+// Arts & Culture
+["Arts","Who wrote the play Romeo and Juliet?",["Charles Dickens","William Shakespeare","Jane Austen","Oscar Wilde"],1],
+["Arts","The Mona Lisa was painted by whom?",["Van Gogh","Picasso","Leonardo da Vinci","Monet"],2],
+["Arts","How many symphonies did Beethoven compose?",["Five","Seven","Nine","Twelve"],2],
+["Arts","Which instrument has 88 keys?",["Organ","Piano","Harpsichord","Accordion"],1],
+["Arts","Ballet dancers traditionally wear shoes made to dance on what?",["Heels","Toes (pointe)","Knees","Springs"],1],
+["Arts","Who wrote the novel Pride and Prejudice?",["Charlotte Brontë","Jane Austen","Emily Dickinson","Virginia Woolf"],1],
+["Arts","Origami is the traditional art of folding what?",["Cloth","Paper","Metal","Leaves"],1],
+["Arts","Which city is home to the Louvre Museum?",["London","Rome","Paris","Madrid"],2],
+["Arts","A haiku traditionally has how many syllables in total?",["12","15","17","20"],2],
+["Arts","Who sculpted the marble statue of David in Florence?",["Bernini","Michelangelo","Rodin","Donatello"],1],
+["Arts","Jazz music originated in which American city?",["Chicago","New York","New Orleans","Memphis"],2],
+// Food & Everyday
+["Food","Sushi traditionally comes from which country?",["China","Korea","Japan","Thailand"],2],
+["Food","Which fruit keeps the doctor away, according to the saying?",["Pear","Apple","Banana","Orange"],1],
+["Food","What is the main ingredient in guacamole?",["Tomato","Avocado","Onion","Pepper"],1],
+["Food","Which spice is made from dried orchid pods?",["Cinnamon","Vanilla","Nutmeg","Cardamom"],1],
+["Food","How many cups are in a quart?",["2","3","4","6"],2],
+["Food","Which country drinks the most coffee per person?",["Italy","Brazil","Finland","USA"],2],
+["Food","Tofu is made from which bean?",["Kidney","Soy","Black","Lentil"],1],
+["Food","What color is a ripe plantain usually cooked at?",["Green","Yellow-black","Red","Purple"],1],
+["Food","Which herb is the base of traditional pesto?",["Parsley","Cilantro","Basil","Mint"],2],
+["Food","Bread rises mainly because yeast produces which gas?",["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],1],
+["Food","Which cheese is traditionally sprinkled on a Caesar salad?",["Cheddar","Parmesan","Brie","Swiss"],1]
+];
+
+const PREMIUM_BANK = [
+["Movies","What is the name of Dorothy's dog in The Wizard of Oz?",["Toto","Spot","Rex","Bingo"],0],
+["Movies","Who directed the 1997 film Titanic?",["Steven Spielberg","James Cameron","Ridley Scott","Peter Jackson"],1],
+["Movies","In Star Wars, who is revealed to be Luke Skywalker's father?",["Obi-Wan Kenobi","Emperor Palpatine","Darth Vader","Han Solo"],2],
+["Movies","Who directed the 1975 thriller Jaws?",["Martin Scorsese","Francis Ford Coppola","John Carpenter","Steven Spielberg"],3],
+["Movies","Who voices Woody in the Toy Story films?",["Tom Hanks","Tim Allen","Billy Crystal","Robin Williams"],0],
+["Movies","Who plays Hermione Granger in the Harry Potter films?",["Bonnie Wright","Emma Watson","Evanna Lynch","Katie Leung"],1],
+["Movies","In The Lion King, who is Simba's father?",["Scar","Rafiki","Mufasa","Zazu"],2],
+["Movies","Who is the main villain seeking the Infinity Stones in Avengers: Infinity War?",["Loki","Ultron","Red Skull","Thanos"],3],
+["Movies","In Frozen, what is Elsa's younger sister's name?",["Anna","Olaf","Kristoff","Hans"],0],
+["Movies","In Casablanca, what is Humphrey Bogart's character called?",["Sam Spade","Rick Blaine","Philip Marlowe","George Bailey"],1],
+["Movies","Who played Don Vito Corleone in The Godfather?",["Al Pacino","Robert De Niro","Marlon Brando","James Caan"],2],
+["Movies","In Back to the Future, what car is converted into a time machine?",["Ford Mustang","Chevrolet Camaro","Volkswagen Beetle","DeLorean DMC-12"],3],
+["Movies","In Jurassic Park, dinosaur DNA is recovered from mosquitoes preserved in what?",["Amber","Ice","Tar","Sandstone"],0],
+["Movies","Who voices Donkey in the Shrek films?",["Mike Myers","Eddie Murphy","Chris Rock","Antonio Banderas"],1],
+["Movies","In Finding Nemo, what is Nemo's father's name?",["Gill","Bruce","Marlin","Crush"],2],
+["Movies","Who directed Inception?",["Denis Villeneuve","David Fincher","Guillermo del Toro","Christopher Nolan"],3],
+["Movies","In Forrest Gump, what is the name of Forrest and Bubba's shrimp company?",["Bubba Gump Shrimp Co.","Bayou Shrimp Co.","Greenbow Seafood","Alabama Shrimp Co."],0],
+["Movies","In The Matrix, which pill does Neo choose to take?",["Blue pill","Red pill","Green pill","Yellow pill"],1],
+["Movies","In E.T. the Extra-Terrestrial, what does E.T. famously want to do?",["Go to school","Ride a bicycle alone","Phone home","Eat pizza"],2],
+["Movies","What is the name of the green ghost in Ghostbusters?",["Stay Puft","Vigo","Gozer","Slimer"],3],
+["Movies","In which city does Rocky Balboa live and train?",["Philadelphia","New York City","Chicago","Boston"],0],
+["Movies","What weapon is Indiana Jones famous for carrying alongside his fedora?",["A sword","A whip","A bow","A lightsaber"],1],
+["Movies","Who plays Captain Jack Sparrow in Pirates of the Caribbean?",["Orlando Bloom","Geoffrey Rush","Johnny Depp","Bill Nighy"],2],
+["Movies","In The Hunger Games, which district is Katniss Everdeen from?",["District 1","District 4","District 7","District 12"],3],
+["Movies","In Wonder Woman, what is Diana's home island called?",["Themyscira","Atlantis","Asgard","El Dorado"],0],
+["Movies","In Spider-Man, what is Peter Parker's uncle's first name?",["Henry","Ben","Arthur","Walter"],1],
+["Movies","Which city does Batman protect?",["Metropolis","Star City","Gotham City","Central City"],2],
+["Movies","What substance is Superman's famous weakness?",["Adamantium","Vibranium","Unobtainium","Kryptonite"],3],
+["Movies","In Cinderella, what does the Fairy Godmother turn into a carriage?",["A pumpkin","A watermelon","A turnip","A cabbage"],0],
+["Movies","In Snow White and the Seven Dwarfs, what poisoned fruit does the Queen give Snow White?",["A pear","An apple","A peach","A plum"],1],
+["Movies","Who voiced the Genie in Disney's 1992 animated film Aladdin?",["Danny DeVito","Eddie Murphy","Robin Williams","Jim Carrey"],2],
+["Movies","In Beauty and the Beast, what is Belle's father's name?",["Gaston","Lumiere","Cogsworth","Maurice"],3],
+["Movies","In Mulan, what name does Mulan use when disguised as a soldier?",["Ping","Shang","Yao","Chien-Po"],0],
+["Movies","In Coco, what instrument does Miguel love to play?",["Violin","Guitar","Trumpet","Piano"],1],
+["Movies","In Up, how does Carl's house travel to Paradise Falls?",["By boat","By train","Lifted by balloons","On a giant kite"],2],
+["Movies","What is the name of the rat who cooks in Ratatouille?",["Emile","Django","Linguini","Remy"],3],
+["Movies","In Monsters, Inc., who is Sulley's best friend and scare assistant?",["Mike Wazowski","Randall Boggs","Henry Waternoose","George Sanderson"],0],
+["Movies","In Home Alone, where does Kevin's family travel for Christmas?",["London","Paris","Rome","Toronto"],1],
+["Movies","In Elf, why does Buddy travel to New York City?",["To find Santa","To work in a toy store","To find his father","To see the Christmas tree"],2],
+["Movies","In The Sound of Music, Maria becomes governess for which family?",["The Banks family","The March family","The Ingalls family","The von Trapp family"],3],
+["Movies","In Mary Poppins, a spoonful of what helps the medicine go down?",["Sugar","Honey","Jam","Cocoa"],0],
+["Movies","In Willy Wonka and the Chocolate Factory, which boy finds the last Golden Ticket?",["Augustus Gloop","Charlie Bucket","Mike Teavee","Veruca Salt"],1],
+["Movies","In Star Wars: A New Hope, which planet is Princess Leia's home?",["Tatooine","Naboo","Alderaan","Hoth"],2],
+["Movies","In The Lord of the Rings, where must Frodo take the One Ring to destroy it?",["Rivendell","The Shire","Minas Tirith","Mount Doom"],3],
+["Movies","In The Hobbit films, what is the name of the dragon guarding the treasure?",["Smaug","Draco","Falkor","Toothless"],0],
+["Movies","In King Kong, which famous building does Kong climb?",["Chrysler Building","Empire State Building","Statue of Liberty","Brooklyn Bridge"],1],
+["Movies","Who directed the 1960 thriller Psycho?",["Orson Welles","Billy Wilder","Alfred Hitchcock","Stanley Kubrick"],2],
+["Movies","In The Shawshank Redemption, what is the name of the prison?",["Alcatraz","Sing Sing","San Quentin","Shawshank State Penitentiary"],3],
+["Movies","In The Princess Bride, what phrase does Westley repeatedly say to Buttercup?",["As you wish","To the pain","Inconceivable","Have fun storming the castle"],0],
+["Movies","In Groundhog Day, which date does Phil Connors relive over and over?",["January 1","February 2","March 17","December 25"],1],
+["Music","Which instrument typically has 88 keys?",["Organ","Piano","Harpsichord","Accordion"],1],
+["Music","Who is widely known as the Queen of Soul?",["Diana Ross","Tina Turner","Aretha Franklin","Gladys Knight"],2],
+["Music","The Beatles formed in which English city?",["London","Manchester","Birmingham","Liverpool"],3],
+["Music","How many strings does a standard guitar have?",["Six","Four","Five","Seven"],0],
+["Music","Who composed the 'Moonlight Sonata'?",["Mozart","Beethoven","Chopin","Bach"],1],
+["Music","Beyoncé first rose to fame as a member of which group?",["TLC","En Vogue","Destiny's Child","The Supremes"],2],
+["Music","Which artist released the album 'Thriller'?",["Prince","Stevie Wonder","Lionel Richie","Michael Jackson"],3],
+["Music","Which of these is a woodwind instrument?",["Clarinet","Trumpet","Trombone","French horn"],0],
+["Music","In music, what does the tempo marking 'allegro' generally mean?",["Very slow","Lively and fast","Getting quieter","With great sadness"],1],
+["Music","Bob Marley is most closely associated with which genre?",["Blues","Country","Reggae","Disco"],2],
+["Music","Who was the lead singer of Queen?",["Mick Jagger","Robert Plant","David Bowie","Freddie Mercury"],3],
+["Music","What does an orchestra conductor typically hold?",["Baton","Bow","Mallet","Plectrum"],0],
+["Music","Elvis Presley is often called the King of what?",["Jazz","Rock and Roll","Soul","Country"],1],
+["Music","Which singer recorded the hit song 'Hello' in 2015?",["Ed Sheeran","Sam Smith","Adele","Lorde"],2],
+["Music","Jazz music originated in which American city?",["Chicago","Memphis","New York City","New Orleans"],3],
+["Music","How many strings does a violin have?",["Four","Three","Five","Six"],0],
+["Music","Which Taylor Swift album is named after her birth year?",["Red","1989","Lover","Folklore"],1],
+["Music","Wolfgang Amadeus Mozart was born in which modern-day country?",["Germany","Italy","Austria","France"],2],
+["Music","The pop group ABBA came from which country?",["Norway","Denmark","Finland","Sweden"],3],
+["Music","What is rapper Eminem's first name?",["Marshall","Marcus","Michael","Matthew"],0],
+["Music","What is the highest standard female singing voice type?",["Alto","Soprano","Mezzo-soprano","Contralto"],1],
+["Music","Which drum is typically played with wire strands stretched across its bottom head?",["Bass drum","Tom-tom","Snare drum","Floor tom"],2],
+["Music","Who is the lead singer of Coldplay?",["Bono","Thom Yorke","Matt Bellamy","Chris Martin"],3],
+["Music","Who wrote and sang the song 'Imagine'?",["John Lennon","Paul McCartney","Bob Dylan","Elton John"],0],
+["Music","A Grammy Award trophy is shaped like what?",["A microphone","A gramophone","A guitar","A treble clef"],1],
+["Music","A cello is most commonly played using what?",["A pick","Drumsticks","A bow","A slide"],2],
+["Music","Stevie Wonder is especially famous for playing which small wind instrument?",["Oboe","Recorder","Flute","Harmonica"],3],
+["Music","Which major key has no sharps or flats?",["C major","G major","F major","D major"],0],
+["Music","Prince starred in and recorded the soundtrack for which film?",["Footloose","Purple Rain","Flashdance","Dirty Dancing"],1],
+["Music","Who wrote the song 'I Will Always Love You', later made famous by Whitney Houston?",["Carole King","Shania Twain","Dolly Parton","Loretta Lynn"],2],
+["Music","How many semitones are in one octave?",["Eight","Ten","Eleven","Twelve"],3],
+["Music","Bruce Springsteen is nicknamed what?",["The Boss","The King","The Voice","The Chairman"],0],
+["Music","Despite often being made of metal, the flute belongs to which instrument family?",["Brass","Woodwind","Percussion","String"],1],
+["Music","Madonna is often called the Queen of what?",["Rock","Soul","Pop","Jazz"],2],
+["Music","Who composed the oratorio 'Messiah', which includes the 'Hallelujah' chorus?",["Bach","Vivaldi","Haydn","Handel"],3],
+["Music","The K-pop group BTS comes from which country?",["South Korea","Japan","China","Thailand"],0],
+["Music","How many strings does a standard ukulele have?",["Three","Four","Five","Six"],1],
+["Music","Louis Armstrong was famous for playing which instrument?",["Saxophone","Clarinet","Trumpet","Trombone"],2],
+["Music","Which band recorded 'Stairway to Heaven'?",["Pink Floyd","The Rolling Stones","Black Sabbath","Led Zeppelin"],3],
+["Music","Mariah Carey's Christmas hit is 'All I Want for Christmas Is' what?",["You","Snow","Love","Home"],0],
+["Music","The bass clef is also known by what name?",["G clef","F clef","C clef","Alto clef"],1],
+["Music","Johnny Cash was known by which nickname?",["The Singing Cowboy","The Silver Fox","The Man in Black","The Rhinestone Cowboy"],2],
+["Music","Who composed 'The Four Seasons'?",["Mozart","Beethoven","Tchaikovsky","Vivaldi"],3],
+["Music","Which DJ is widely credited as a founding pioneer of hip-hop in the Bronx?",["DJ Kool Herc","DJ Khaled","Calvin Harris","David Guetta"],0],
+["Music","Cher's 1998 hit 'Believe' helped popularize the creative use of what vocal effect?",["Echo","Auto-Tune","Distortion","Reverb"],1],
+["Music","In a typical orchestra, which string section is usually the largest?",["Cellos","Violas","Violins","Double basses"],2],
+["Music","Billie Eilish frequently collaborates with her brother, whose first name is what?",["Finley","Felix","Frank","Finneas"],3],
+["Music","Who originally wrote the song 'Hallelujah'?",["Leonard Cohen","Bob Dylan","Neil Young","Paul Simon"],0],
+["Music","The saxophone is named after its inventor, Adolphe what?",["Sax","Saxe","Sachs","Saxby"],1],
+["Music","Who wrote the lyrics to 'The Star-Spangled Banner'?",["Thomas Jefferson","Abraham Lincoln","Francis Scott Key","John Philip Sousa"],2],
+["Texas","Which river winds through downtown San Antonio along the famous River Walk?",["San Antonio River","Colorado River","Guadalupe River","Trinity River"],0],
+["Texas","The Alamo was originally established as which Spanish mission?",["Mission San Jose","Mission Concepcion","Mission San Antonio de Valero","Mission Espada"],2],
+["Texas","In what year was the Battle of the Alamo fought?",["1835","1836","1845","1861"],1],
+["Texas","What is the capital city of Texas?",["Houston","Dallas","San Antonio","Austin"],3],
+["Texas","Which Texas city is the most populous in the state?",["Houston","San Antonio","Dallas","Fort Worth"],0],
+["Texas","What is the official state bird of Texas?",["Cardinal","Northern mockingbird","Roadrunner","Scissor-tailed flycatcher"],1],
+["Texas","What is the official state flower of Texas?",["Indian paintbrush","Sunflower","Bluebonnet","Texas prickly pear blossom"],2],
+["Texas","What is the official state tree of Texas?",["Live oak","Mesquite","Bald cypress","Pecan"],3],
+["Texas","Texas is best known by which nickname?",["The Lone Star State","The Alamo State","The Oil State","The Gulf State"],0],
+["Texas","In what year did Texas join the United States as the 28th state?",["1836","1845","1865","1876"],1],
+["Texas","What is the highest natural point in Texas?",["Enchanted Rock","Palo Duro Canyon","Guadalupe Peak","Mount Livermore"],2],
+["Texas","Which river forms much of the border between Texas and Mexico?",["Pecos River","Red River","Sabine River","Rio Grande"],3],
+["Texas","San Antonio is home to which NBA team?",["Spurs","Rockets","Mavericks","Pelicans"],0],
+["Texas","The Dallas Cowboys play their home games in which city?",["Dallas","Arlington","Irving","Frisco"],1],
+["Texas","Which Major League Baseball team is based in Houston?",["Rangers","Marlins","Astros","Diamondbacks"],2],
+["Texas","Whataburger was founded in 1950 in which Texas city?",["San Antonio","Austin","Houston","Corpus Christi"],3],
+["Texas","Dr Pepper was created in the 1880s in which Texas city?",["Waco","Dallas","Fort Worth","Tyler"],0],
+["Texas","What is the official state dish of Texas?",["Chicken fried steak","Chili","Barbecue brisket","Breakfast tacos"],1],
+["Texas","Central Texas barbecue is especially famous for which cut of meat?",["Pulled pork","Beef ribs only","Brisket","Smoked turkey"],2],
+["Texas","San Antonio Missions National Historical Park preserves missions built by which country?",["France","Mexico","The Republic of Texas","Spain"],3],
+["Texas","Who commanded the Alamo garrison and wrote the famous victory-or-death letter?",["William B. Travis","Sam Houston","Stephen F. Austin","Juan Seguin"],0],
+["Texas","Frontiersman Davy Crockett came to Texas from which state?",["Kentucky","Tennessee","Missouri","Arkansas"],1],
+["Texas","Who was the first elected president of the Republic of Texas?",["Mirabeau B. Lamar","David G. Burnet","Sam Houston","Anson Jones"],2],
+["Texas","Texas forces won independence at which 1836 battle near present-day Houston?",["Battle of Gonzales","Battle of Coleto Creek","Battle of Goliad","Battle of San Jacinto"],3],
+["Texas","Texas declared independence from Mexico on March 2, 1836, at which location?",["Washington-on-the-Brazos","San Felipe de Austin","Gonzales","Nacogdoches"],0],
+["Texas","The name Texas comes from a Caddo word often translated to mean what?",["Wide plains","Friends or allies","River crossing","Land of cattle"],1],
+["Texas","What is the official motto of Texas?",["Liberty","Independence","Friendship","Remember the Alamo"],2],
+["Texas","Which city is the largest in the Texas Panhandle?",["Lubbock","Midland","Abilene","Amarillo"],3],
+["Texas","Big Bend National Park is named for a big bend in which river?",["Rio Grande","Pecos River","Devils River","Colorado River"],0],
+["Texas","The deadliest natural disaster in United States history struck which Texas city in 1900?",["Beaumont","Galveston","Corpus Christi","Port Arthur"],1],
+["Texas","NASA Johnson Space Center is located in which Texas city?",["San Antonio","Dallas","Houston","El Paso"],2],
+["Texas","The South by Southwest festival, known as SXSW, is held each year in which city?",["Dallas","Houston","San Antonio","Austin"],3],
+["Texas","Bevo, a Texas longhorn steer, is the mascot of which university?",["University of Texas at Austin","Texas A&M University","Texas Tech University","Baylor University"],0],
+["Texas","Reveille, a rough collie, is the official mascot of which university?",["University of Houston","Texas A&M University","Rice University","TCU"],1],
+["Texas","What is the official small mammal of Texas?",["Opossum","Jackrabbit","Armadillo","Ringtail"],2],
+["Texas","San Antonio Fiesta includes which parade honoring the heroes of the Alamo and San Jacinto?",["River Parade","Night Parade","Cowboy Parade","Battle of Flowers Parade"],3],
+["Texas","The Tower of the Americas in San Antonio was built for which 1968 event?",["HemisFair 68","The Texas Centennial","Fiesta San Antonio","The San Antonio World Fair of 1900"],0],
+["Texas","Puffy tacos are most closely associated with which Texas city?",["El Paso","San Antonio","Laredo","McAllen"],1],
+["Texas","Blue Bell ice cream is made in which Texas town?",["Fredericksburg","Gruene","Brenham","Luckenbach"],2],
+["Texas","H-E-B grocery stores were founded in 1905 in which Texas town?",["San Antonio","Austin","New Braunfels","Kerrville"],3],
+["Texas","San Antonio was founded in 1718 and is the seat of which county?",["Bexar County","Travis County","Harris County","Guadalupe County"],0],
+["Texas","Which Texas city sits across the Rio Grande from Ciudad Juarez, Mexico?",["Laredo","El Paso","Brownsville","Del Rio"],1],
+["Texas","What is the official state fruit of Texas?",["Peach","Watermelon","Texas red grapefruit","Prickly pear"],2],
+["Texas","Texas is the second-largest U.S. state by area after which state?",["California","Montana","New Mexico","Alaska"],3],
+["Texas","Palo Duro Canyon, near Amarillo, is often described as the second-largest canyon in the United States after which canyon?",["Grand Canyon","Bryce Canyon","Zion Canyon","Black Canyon"],0],
+["Texas","President John F. Kennedy was assassinated in 1963 in which Texas city?",["Fort Worth","Dallas","Houston","Austin"],1],
+["Texas","The historic Stockyards district is a famous attraction in which city?",["Dallas","Waco","Fort Worth","Abilene"],2],
+["Texas","Enchanted Rock State Natural Area is known for a massive dome made of what rock?",["Limestone","Sandstone","Basalt","Pink granite"],3],
+["Texas","Which Texas college football team plays home games at Kyle Field?",["Texas A&M Aggies","Texas Longhorns","Texas Tech Red Raiders","Houston Cougars"],0],
+["Texas","The Texas Rangers baseball team plays its home games in which city?",["Dallas","Arlington","Fort Worth","Irving"],1],
+["Space","Which planet is famous for its prominent rings made mostly of ice particles?",["Mercury","Venus","Saturn","Mars"],2],
+["Space","What force keeps planets in orbit around the Sun?",["Magnetism","Gravity","Friction","Electricity"],1],
+["Space","Which star is closest to Earth?",["The Sun","Proxima Centauri","Sirius","Polaris"],0],
+["Space","Who was the first human to travel into space?",["Neil Armstrong","Alan Shepard","Valentina Tereshkova","Yuri Gagarin"],3],
+["Space","Which planet has the hottest surface because of its thick carbon dioxide atmosphere?",["Mars","Venus","Mercury","Jupiter"],1],
+["Space","What is the name of the galaxy that contains our solar system?",["Andromeda Galaxy","Triangulum Galaxy","Milky Way Galaxy","Sombrero Galaxy"],2],
+["Space","Which moon of Saturn has a thick nitrogen atmosphere and lakes of liquid methane?",["Titan","Enceladus","Rhea","Iapetus"],0],
+["Space","How is the Sun classified by astronomers?",["Red giant","White dwarf","Neutron star","G-type main-sequence star"],3],
+["Space","Which planet features a giant storm known as the Great Red Spot?",["Saturn","Neptune","Jupiter","Uranus"],2],
+["Space","What was the name of the first artificial satellite launched into Earth orbit?",["Explorer 1","Sputnik 1","Telstar 1","Vanguard 1"],1],
+["Space","Which planet rotates on its side with an axial tilt of about 98 degrees?",["Uranus","Neptune","Saturn","Venus"],0],
+["Space","How many moons does Mars have?",["One","Three","Four","Two"],3],
+["Space","What does a light-year measure?",["Time","Distance","Speed","Brightness"],1],
+["Space","In what year did Apollo 11 land the first humans on the Moon?",["1965","1967","1969","1971"],2],
+["Space","Which is the largest planet in our solar system?",["Saturn","Jupiter","Neptune","Earth"],1],
+["Space","Which is the smallest planet in our solar system?",["Mars","Venus","Mercury","Pluto"],2],
+["Space","About how often does Halley's Comet return to the inner solar system?",["Every 26 years","Every 50 years","Every 100 years","Every 76 years"],3],
+["Space","About how long does the International Space Station take to orbit Earth once?",["90 minutes","6 hours","12 hours","24 hours"],0],
+["Space","What is the boundary around a black hole beyond which nothing can escape?",["Photon sphere","Event horizon","Accretion disk","Singularity"],1],
+["Space","Pluto is located in which region of the solar system?",["Asteroid belt","Oort cloud","Kuiper Belt","Van Allen belts"],2],
+["Space","Which planet has a day that lasts longer than its year?",["Mercury","Mars","Neptune","Venus"],3],
+["Space","Europa, a moon thought to hide a salty ocean beneath its icy crust, orbits which planet?",["Jupiter","Saturn","Uranus","Neptune"],0],
+["Space","Which space telescope was launched in 1990 and named after an American astronomer?",["Spitzer","Hubble","Chandra","Kepler"],1],
+["Space","How many hexagonal mirror segments make up the primary mirror of the James Webb Space Telescope?",["12","15","18","24"],2],
+["Space","Which large spiral galaxy is the nearest major neighbor to the Milky Way?",["Whirlpool Galaxy","Pinwheel Galaxy","Centaurus A","Andromeda Galaxy"],3],
+["Space","What process powers the Sun by converting hydrogen into helium in its core?",["Nuclear fission","Nuclear fusion","Chemical combustion","Radioactive decay"],1],
+["Space","The main asteroid belt lies between the orbits of which two planets?",["Earth and Mars","Jupiter and Saturn","Mars and Jupiter","Venus and Earth"],2],
+["Space","Who was the first woman to travel into space?",["Valentina Tereshkova","Sally Ride","Mae Jemison","Yuri Gagarin"],0],
+["Space","What is the name of the tallest volcano in the solar system, located on Mars?",["Mauna Kea","Olympus Mons","Tharsis Tholus","Elysium Mons"],1],
+["Space","Which moon of Saturn sprays water vapor and ice from geysers near its south pole?",["Titan","Mimas","Enceladus","Dione"],2],
+["Space","Which planet is sometimes called the Morning Star?",["Mercury","Mars","Jupiter","Venus"],3],
+["Space","What is an exoplanet?",["A planet outside our solar system","A planet without an atmosphere","A former planet","A planet that orbits two stars"],0],
+["Space","How many bright stars form the belt of the constellation Orion?",["Two","Three","Four","Five"],1],
+["Space","Polaris, the North Star, is part of which constellation?",["Ursa Major","Cassiopeia","Ursa Minor","Draco"],2],
+["Space","What causes the phases of the Moon as seen from Earth?",["Earth's shadow covering the Moon","Clouds in the Moon's atmosphere","Changes in the Moon's distance","The changing view of its sunlit half"],3],
+["Space","During a solar eclipse, what passes between the Sun and Earth?",["The Moon","Venus","A comet","Mars"],0],
+["Space","During a lunar eclipse, what passes between the Sun and the Moon?",["Venus","Earth","An asteroid","Jupiter"],1],
+["Space","Which planet is known to have the most moons in our solar system?",["Jupiter","Uranus","Saturn","Neptune"],2],
+["Space","Which planet was located after its position was predicted mathematically from irregularities in Uranus's orbit?",["Pluto","Mercury","Mars","Neptune"],3],
+["Space","Who discovered Uranus in 1781?",["William Herschel","Galileo Galilei","Johannes Kepler","Edwin Hubble"],0],
+["Space","About how many Earth days does Mercury take to orbit the Sun?",["58 days","88 days","225 days","365 days"],1],
+["Space","What is the largest moon in the solar system?",["Titan","Callisto","Ganymede","Europa"],2],
+["Space","Which moon of Jupiter is the most volcanically active body in the solar system?",["Europa","Ganymede","Callisto","Io"],3],
+["Space","The Cassini spacecraft spent 13 years studying which planet and its moons?",["Saturn","Jupiter","Mars","Venus"],0],
+["Space","Which spacecraft is the farthest human-made object from Earth?",["Pioneer 10","Voyager 1","New Horizons","Voyager 2"],1],
+["Space","What is the cosmic microwave background?",["Light from the first stars","Radiation from black holes","Leftover radiation from the early universe","Solar wind from the Sun"],2],
+["Space","What is a supernova?",["The birth of a planet","A collision between galaxies","A star passing behind the Moon","The explosive death of a massive star"],3],
+["Space","A neutron star forms when what collapses at the end of a massive star's life?",["Its core","Its atmosphere","Its magnetic field","Its planetary disk"],0],
+["Space","Why does Mars appear reddish?",["Red algae cover its surface","Iron oxide dust covers much of its surface","Its atmosphere is made of red gas","It reflects light from Jupiter"],1],
+["Space","About what speed must an object reach to escape Earth's gravity from the surface?",["7.9 kilometers per second","9.8 kilometers per second","11.2 kilometers per second","17.0 kilometers per second"],2],
+];
+const PREMIUM_CATS=["Movies","Music","Texas","Space"];
+// ---------- State ----------
+const PREMIUM_HASHES=["ae4d3cfb9c30873bd35eaed984625501170e3041632d3607d12e83ff247de68c", "8d70688dff580edc72c1bbb2c67e7bcf95cd1ef59ad1c6f4a9b16b158cc4fd95", "8063de34ce343ea5a013f3cd749cb8b823103bf45be80f81bbbb41d5317f6229", "dd1d7550519e469ec2e7f4b9f94a56dd9ed0f877c358b88c6afe91b8f2bf8680", "f7800fa978b190fff2d33b7e11e2aed4465859fe0a781c23e4cafd2b776a109c", "aaa6efe9763483aff5b3108255272610237edc6f2ec454601220d5286bdec883", "41e1cea8098ce4e478e5a2fcf2dde74d4d3ae2abc6ff8915a4c5af5395d84ed8", "c1a43af191a68f1188608128cda8f71c9aa1028e53b0bc03969b1a5fdec31369", "f6aa1fee3775741c0ce600b03dbdddbdd6cb8542f3159f705c6c4dc107d321c7", "e371f360e2f464cc75f3c5dcdced2da2e660accd8704a10cfb1b4756e28ec722", "e50310d24be83bc658a7144779e566845960229fe06f71c7f3f2a6bcf89e38f5", "a8e708b625b08b9eb2d0fb3f0972893b97cfce7367af73c553b226c385ed4e18", "a481bb0ffc931c84a38e82217560b025e47466c7712f286be939ff4b81ef8bd3", "f60534153ae5c38018910f59f01b0cb8e1a8345e6fefd881f7b78da26246c062", "e706b1b04a2a6c03b43e76654f982133b6f9e2ea83a9ffdc508175e9f7e8ad38", "857db3e67aae2193117deaf62d94bbbd027951775e0b8d3c156375b983890ed5", "67d264ad96e814a6f64f9d83bc0b41902fe5b52d149147caf1d44ff430cc9e05", "cda7e9b421966c0b1160b1721dec7965a109b18a1d798b175550f6911a402449", "a09e3064547e21763bd0ddfa8fa918115c283884c76c3e81635e68aa137e6977", "4539788ee61ea1a2cedd6317b7b781c66e2c909e8e44ee37f51af7385f55f530", "94fca9090be5fc6042ed7837eb5acd78870f14e308c4ae80e955de4c8c73ebf6", "f6ca7593dbf9735fcd2f9545f0d460a165e3c02f5a2d0192e38f2033ea032c93", "366335bafa07010cf815cabd121b5a50353ed23ed72326dc4e3ae1da10a7fbec", "1b6aeffafa279e3d5288789531143121a6f9f757a53edd6518deb532fe4f3184", "ecbb6557c080fb299211ab20cdd6b8a8177001c478bcb21d48a71e461c3a07d3", "a0845247833c5245926e6c1d657d858dcc975df956dfe0b8ecc0a795943e3f22", "b7679943f76db667e5a084e96b1666c0eea7a6a5ef273d42a7c08420996b819c", "6ccc45d48b6a66d99e8f90f9ff5898d321be3de2d84975592d7a40afddae3d7f", "041863b8710c3258d55bd4cf9c219515206ab6a79aa741fdc742dadb5d4d0aaa", "02c5fba5896503cf40e3059efe6a4a5e433d536bf4455f1c0c9be4d22e60a5db", "5cee72fa99271e309564e28f217422fac454259e26336465191875141b5e7024", "9fc04c9af46c17f4088aa41308a3202d0a26e7df9295fd068e287ff78bfd4a07", "745216ce3532a310a7c4d92519eae9fae92dda5d4f911bd1c7f2201de1cd9a79", "acd1f956ba082d71b3b9461a25c46e282e6720f61055a0d438f3e98a5d77f6ff", "9b89771f15224e4cfa476068625a583d58c2443d30bf6e39f20a804b83c0a42e", "313abf938ff9c11cf5f39dd3aa66d9e93c06b7479c61e4464dd60def4d7ab3ad", "95e869d72e73a3ca2528f70068e5fa82121970e712a7f7d5fa9bf508c0946150", "03fb068de41cada8a9eb42226e0ef09bd8e6d06f72ce683d29c3b9915c4dca72", "85bccace46d05e67d0ed24172c16a05cc383c513bb7d676ca25b5c57ca90b6c8", "b3b3c159cc107c60481e3c09875d4b61ab662af0368a64958c7d48dbefa50b89", "34894f1dd5de713072c7541111677011f280324af1d99d2f027157ec2837660c", "442cefc7c76cc290f9adff48e654c6d948d7d93be43ee2d816ae674dd1e8e0b1", "2917ac0729d0ff4e29ff4c9db258976c3d9900199e5f888df73e61401c160a22", "f81ad8a4b22c5825bb31df85452630ca5de1e6c17367e2af14a1621e3f7e7b88", "cb2062fe1685ba886b9920c2d5d6fb8d158036c2ecdb647b782292ffe0ebd72d", "51d5b7df1a07ab2e11dca32bedbad0e915e7ecb9d3eeeab8e5201925def4c155", "16e1a69dbfc92fd75c9e10d845d23efd9cad6b19acd869b012c9a58f777fb2f9", "60c0154b1f71176258f7df9773277c8a882093f90abbb4f182cd9cabe376d536", "b3ba6f44e44af5f9fd0ea6856298d971be00cb81f1cb04ffa2e7c1e87903a1ab", "fecfb70b6fb548d603459a16e59a665420461e79d8c2cd17000f8f0a79b26a1a", "2ba1b110b4e5d469c431523b3f0c4c4d2c3735945a8e0740d124c61a6165897d", "27cc432f10e04403310c4013532be1c3ed3b603df697a9a11b3a796c60223c72", "2420fb4d12081b16ebadb0d9f44df670e0d32db3da530a459b50838917d88af2", "6ebd2b35b2ee19b37044dc9e985be53fd946dcfa294fadc6cac0808191165f22", "0bd5a1d85ff81952d21c2a116b9a406c6fb5b27e2118b87e835d6f16087f773f", "d1a3e99916e08bf1ce4bd527e60a21642a1866eb6116a3b1608dbe8ccc1a274d", "1969e6188e26bf5dcf4d9756bf9381e9f131588bfcdb4981c54aa5cf2bdd080f", "0fa07d8bad418d084581e822723796184b3c3ae57ba394ca0d1a1493162c0368", "4e2b12e107c799b42308820db08bf954e7f105faf1a3b9909dc38372b5bfcb9e", "373a547c6f09a936651f2c3703f70711e846ce765ef5d3adf7ae4e69537c820e"];
+let premiumUnlocked = localStorage.getItem('persona_premium')==='1';
+const allHosts=()=>premiumUnlocked?[...HOSTS,...PREMIUM_HOSTS]:HOSTS;
+const activeBank=()=>premiumUnlocked?[...BANK,...PREMIUM_BANK]:BANK;
+let selHost = HOSTS[0], selCat = "All";
+let game = null, timer = null;
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add("hidden"),2600); }
+function store(){ return JSON.parse(localStorage.getItem("persona_trivia")||'{"best":0,"xp":0,"games":0}'); }
+function saveStore(s){ localStorage.setItem("persona_trivia", JSON.stringify(s)); }
+function renderStats(){ const s=store(); $("st-best").textContent=s.best; $("st-xp").textContent=s.xp; $("st-games").textContent=s.games; }
+
+// ---------- Home ----------
+function renderHome(){
+  $("hosts").innerHTML =
+    HOSTS.map(h=>`<button class="host ${h.id===selHost.id?'sel':''}" onclick="chooseHost('${h.id}')">
+      <span class="face">${h.face}</span><span class="nm">${h.name}</span><span class="ds">${h.desc}</span></button>`).join("") +
+    (premiumUnlocked ? PREMIUM_HOSTS.map(h=>`<button class="host ${h.id===selHost.id?'sel':''}" onclick="chooseHost('${h.id}')">
+      <span class="face">${h.face}</span><span class="nm">${h.name}</span><span class="ds">${h.desc}</span></button>`).join("")
+    : PREMIUM_HOSTS.map(h=>`<button class="host locked" onclick="buyPremium()">
+      <span class="face">${h.face}</span><span class="nm">🔒 ${h.name}</span><span class="ds">${h.desc}</span></button>`).join(""));
+  const cats = ["All", ...new Set(activeBank().map(q=>q[0]))];
+  $("cats").innerHTML = cats.map(c=>`<button class="cat ${c===selCat?'sel':''}" onclick="chooseCat('${c}')">${c}</button>`).join("");
+  renderStats(); renderPremiumStatus();
+}
+function chooseHost(id){ selHost = allHosts().find(h=>h.id===id); renderHome(); toast(selHost.face+" "+selHost.name+" takes the stage."); }
+function chooseCat(c){ selCat = c; renderHome(); }
+function buyPremium(){
+  if(premiumUnlocked) return toast("Premium already unlocked on this device. ⭐");
+  if(STRIPE_LINK){ window.open(STRIPE_LINK,"_blank","noopener,noreferrer"); }
+  else toast("Premium checkout coming soon — or redeem a code below.");
+}
+async function redeemCode(){
+  const code = $("code-input").value.trim().toUpperCase();
+  if(!code) return toast("Enter your unlock code first.");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+  const hex = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(PREMIUM_HASHES.includes(hex)){
+    premiumUnlocked = true; localStorage.setItem("persona_premium","1");
+    toast("⭐ Premium unlocked! 3 hosts + 200 questions added.");
+    renderHome();
+  } else toast("That code didn't match. Check it and try again.");
+}
+function renderPremiumStatus(){
+  const el=$("premium-status"); if(!el) return;
+  el.textContent = premiumUnlocked ? "⭐ Premium active on this device: Noir Detective, Game Show Legend, Alien Ambassador + Movies/Music/Texas/Space packs (200 questions)." : "";
+  const b=$("buy-btn"); if(b) b.textContent = premiumUnlocked ? "⭐ PREMIUM UNLOCKED" : "UNLOCK PREMIUM · $4.99";
+}
+function goHome(){ show("home"); renderHome(); }
+function show(v){ ["home","game","end"].forEach(x=>$("view-"+x).classList.toggle("hidden", x!==v)); window.scrollTo(0,0); }
+
+// ---------- Game ----------
+function startGame(){
+  const pool = activeBank().filter(q=>selCat==="All"||q[0]===selCat);
+  const qs = shuffle(pool).slice(0,10).map(q=>{
+    const order = shuffle(q[2].map((a,i)=>({a,ok:i===q[3]})));
+    return {cat:q[0], text:q[1], answers:order};
+  });
+  game = {qs, i:0, score:0, streak:0, bestStreak:0, right:0, locked:false, left:20};
+  show("game");
+  say(pick(selHost.intro));
+  renderQ();
+}
+function say(line){
+  $("g-face").textContent = selHost.face;
+  $("g-who").textContent = selHost.name;
+  $("g-line").textContent = line;
+}
+function renderQ(){
+  const q = game.qs[game.i];
+  game.locked = false; game.left = 20;
+  $("g-prog").textContent = `Q ${game.i+1} / ${game.qs.length} · ${q.cat}`;
+  $("g-score").textContent = `Score ${game.score}`;
+  $("g-streak").textContent = game.streak>=2 ? `🔥 ${game.streak} streak` : "";
+  $("g-q").textContent = q.text;
+  $("g-next").classList.add("hidden");
+  $("g-ans").innerHTML = q.answers.map((a,i)=>`<button class="ans" onclick="answer(${i})">${"ABCD"[i]}. ${a.a}</button>`).join("");
+  say(pick(selHost.ask).replace("{q}",""));
+  clearInterval(timer);
+  const bar = $("g-bar"); bar.style.width = "100%";
+  timer = setInterval(()=>{
+    game.left -= 0.2;
+    bar.style.width = Math.max(0, game.left/20*100) + "%";
+    if(game.left<=0){ clearInterval(timer); if(!game.locked) reveal(-1); }
+  },200);
+}
+function answer(i){ if(game.locked) return; clearInterval(timer); reveal(i); }
+function reveal(i){
+  game.locked = true;
+  const q = game.qs[game.i];
+  const btns = [...$("g-ans").children];
+  btns.forEach((b,j)=>{ b.disabled=true; if(q.answers[j].ok) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); });
+  if(i>=0 && q.answers[i].ok){
+    game.right++; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak);
+    const pts = 100 + Math.round(game.left)*5 + (game.streak-1)*25;
+    game.score += pts;
+    say((game.streak>=3 ? pick(selHost.streak).replace("{n}",game.streak) : pick(selHost.right)) + `  (+${pts})`);
+  } else {
+    game.streak = 0;
+    const correct = q.answers.find(a=>a.ok).a;
+    say((i<0 ? pick(selHost.timeout) : pick(selHost.wrong)) + `  The answer was: ${correct}.`);
+  }
+  $("g-score").textContent = `Score ${game.score}`;
+  $("g-streak").textContent = game.streak>=2 ? `🔥 ${game.streak} streak` : "";
+  $("g-next").textContent = game.i+1>=game.qs.length ? "SEE THE FINAL SCORE →" : "NEXT →";
+  $("g-next").classList.remove("hidden");
+}
+function nextQ(){
+  game.i++;
+  if(game.i>=game.qs.length) return endGame();
+  renderQ();
+}
+function endGame(){
+  const s = store();
+  const xpGain = Math.round(game.score/10) + game.right*5;
+  s.xp += xpGain; s.games += 1;
+  const isBest = game.score > s.best;
+  if(isBest) s.best = game.score;
+  saveStore(s);
+  $("e-face").textContent = selHost.face;
+  $("e-who").textContent = selHost.name;
+  $("e-line").textContent = pick(game.right>=8 ? selHost.endGood : game.right>=5 ? selHost.endMid : selHost.endLow);
+  $("e-score").textContent = game.score;
+  $("e-detail").textContent = `${game.right} of ${game.qs.length} correct · best streak ${game.bestStreak} · +${xpGain} XP` + (isBest ? " · 🏆 NEW BEST SCORE!" : ` · best ${s.best}`);
+  show("end");
+  renderStats();
+}
+renderHome();
+
+(function(){if(new URLSearchParams(location.search).get('unlocked')){setTimeout(()=>{try{toast('Payment received — enter your unlock code sent after payment.')}catch(e){}},600);history.replaceState({},'',location.pathname);}})();
+</script>
+</body>
+</html>

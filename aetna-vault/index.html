@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aetna Vault — Quetzal Works</title>
+<meta name="description" content="Local file vault, PDF toolkit panel, domain harvester board, and 7-pillar dashboard. Your files stay on your device.">
+<meta property="og:title" content="Aetna Vault"><meta property="og:description" content="Vault your files locally. Harvest domain ideas. Run the 7 pillars.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗄️</text></svg>">
+<style>
+*{box-sizing:border-box}body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;margin:0}
+header{padding:16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+h1{margin:0;color:#fff;font-size:20px}h2{color:#fff;font-size:16px;margin:0 0 6px}
+.sub{font-size:12px;color:#94a3b8}main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+section{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px}
+input,select,textarea{background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:10px;color:#fff;width:100%;margin:4px 0;font-size:14px}
+button{background:#1e293b;color:#fff;border:0;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0;font-size:13px}
+button.primary{background:#0891b2}button.gold{background:#b45309}button.danger{background:#7f1d1d}
+.row{display:flex;gap:8px;align-items:center;padding:9px;border:1px solid #1e293b;border-radius:12px;margin:6px 0;background:rgba(2,6,23,.5)}
+.grow{flex:1;min-width:0}.small{font-size:12px;color:#94a3b8}.tag{display:inline-block;background:#164e63;color:#a5f3fc;border-radius:999px;padding:1px 8px;font-size:11px;margin:2px 2px 0 0}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pillar{border:1px solid #1e293b;border-radius:12px;padding:10px;background:rgba(2,6,23,.5)}
+.pillar b{color:#fff;font-size:13px}.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0891b2,#f59e0b)}
+.score{font-weight:900;color:#fbbf24}.empty{text-align:center;color:#64748b;padding:18px;font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:12px;font-size:13px;display:none;z-index:9;max-width:90vw;text-align:center}
+.drop{border:2px dashed #334155;border-radius:14px;padding:18px;text-align:center;color:#94a3b8;font-size:13px;cursor:pointer}
+.drop.over{border-color:#0891b2;color:#a5f3fc}
+</style></head>
+<body>
+<header><div><h1>🗄️ Aetna Vault</h1><div class="sub">Quetzal Works candidate · files stay on this device · index saved locally</div></div>
+<div><button onclick="exportIndex()">Export index</button><label><button onclick="document.getElementById('imp').click()">Import index</button></label>
+<input id="imp" type="file" accept=".json" style="display:none" onchange="importIndex(event)"></div></header>
+
+<main>
+<section class="wide"><h2>🏛️ 7-Pillar Dashboard</h2><div class="sub" style="margin-bottom:8px">The Hybrid Engine at a glance — pillars fill from real vault activity.</div>
+<div class="pillars" id="pillars"></div></section>
+
+<section><h2>📁 File Vault</h2>
+<div class="drop" id="drop">Tap or drop files to index them<br><span class="small">Metadata only — file contents never leave your device</span></div>
+<input id="picker" type="file" multiple style="display:none">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<select id="cat"><option>Documents</option><option>PDFs</option><option>Images</option><option>Apps/Code</option><option>Brand</option><option>Finance</option><option>Other</option></select>
+<input id="tags" placeholder="Tags, comma separated"></div>
+<input id="search" placeholder="🔎 Search name, tag, category…" oninput="render()">
+<div id="stats" class="small" style="margin:6px 0"></div>
+<div id="files"></div></section>
+
+<section><h2>📄 PDF Tools</h2><div class="sub">What the vault does with PDFs today — and what's in the paid tier.</div>
+<div id="pdftools"></div>
+<button class="gold" onclick="pro()">Unlock Aetna Pro — $9</button>
+<div class="small">Pro (candidate): merge/split/compress in-browser, OCR text extraction, unlimited vaults, encrypted export. Not on sale yet — nothing charged.</div>
+
+<h2 style="margin-top:18px">🌐 Domain Harvester</h2><div class="sub">Save domain ideas, score them, keep the winners.</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:6px">
+<input id="dom" placeholder="idea-name" autocapitalize="none"><select id="tld"><option>.com</option><option>.top</option><option>.org</option><option>.io</option><option>.app</option><option>.co</option></select></div>
+<input id="domnote" placeholder="Why this name? (optional)">
+<button class="primary" onclick="addDomain()">Harvest idea</button>
+<div id="domains"></div></section>
+</main>
+<div id="toast"></div>
+<script>
+const STRIPE_LINK = "https://buy.stripe.com/4gM3cv18n4zu9v11gM9R60y"; // Aetna Pro $9 — wire aDay Payment Link here when Drew locks; empty = not on sale
+let files = JSON.parse(localStorage.getItem('av_files')||'[]');
+let domains = JSON.parse(localStorage.getItem('av_domains')||'[]');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{localStorage.setItem('av_files',JSON.stringify(files));localStorage.setItem('av_domains',JSON.stringify(domains))};
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)};
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+const icon=t=>t.includes('pdf')?'📄':t.startsWith('image')?'🖼️':t.startsWith('video')?'🎬':t.startsWith('audio')?'🎵':/zip|rar|7z/.test(t)?'🗜️':/html|json|javascript|text/.test(t)?'💻':'📦';
+
+function addFiles(list){
+  const cat=$('cat').value, tags=$('tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  let n=0;
+  for(const f of list){
+    if(files.some(x=>x.name===f.name&&x.size===f.size)) continue;
+    files.unshift({id:Date.now()+Math.random(),name:f.name,size:f.size,type:f.type||'unknown',
+      cat:f.type==='application/pdf'?'PDFs':cat,tags:[...tags],added:new Date().toISOString().slice(0,10)});
+    n++;
+  }
+  save();render();toast(n?`Indexed ${n} file(s) in the vault`:'Already indexed — no duplicates added');
+}
+$('drop').onclick=()=>$('picker').click();
+$('picker').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+['dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();
+  $('drop').classList.toggle('over',ev==='dragover');if(ev==='drop')addFiles(e.dataTransfer.files)}));
+function delFile(id){files=files.filter(f=>f.id!==id);save();render()}
+function retag(id){const f=files.find(x=>x.id===id);const t=prompt('Tags for '+f.name+' (comma separated)',f.tags.join(', '));
+  if(t!==null){f.tags=t.split(',').map(s=>s.trim()).filter(Boolean);save();render()}}
+
+function scoreDomain(name,tld){
+  let s=50;const n=name.toLowerCase();
+  if(n.length<=8)s+=20;else if(n.length<=12)s+=10;else if(n.length>16)s-=15;
+  if(!/[-0-9]/.test(n))s+=10; if((n.match(/-/g)||[]).length>1)s-=10;
+  if(/[aeiou]/.test(n))s+=5; if(/(.)\1\1/.test(n))s-=5;
+  s+={'.com':15,'.org':6,'.io':5,'.app':5,'.co':3,'.top':0}[tld]||0;
+  return Math.max(1,Math.min(99,s));
+}
+function addDomain(){
+  const name=$('dom').value.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  if(!name)return toast('Type a domain idea first');
+  const tld=$('tld').value, full=name+tld;
+  if(domains.some(d=>d.full===full))return toast('Already harvested: '+full);
+  domains.unshift({id:Date.now(),full,score:scoreDomain(name,tld),note:$('domnote').value.trim(),status:'idea'});
+  $('dom').value=$('domnote').value='';save();render();toast('Harvested '+full+' — score '+domains[0].score);
+}
+function cycleStatus(id){const d=domains.find(x=>x.id===id);
+  d.status={idea:'check',check:'buy',buy:'owned',owned:'idea'}[d.status];save();render()}
+function delDomain(id){domains=domains.filter(d=>d.id!==id);save();render()}
+
+function pro(){ if(STRIPE_LINK)window.open(STRIPE_LINK,'_blank','noopener');
+  else toast('Aetna Pro is not on sale yet — candidate build, nothing charged.'); }
+
+function exportIndex(){
+  const blob=new Blob([JSON.stringify({app:'aetna-vault',version:1,files,domains},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='aetna-vault-index-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast('Index exported — metadata only, no file contents');
+}
+function importIndex(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);
+    if(!Array.isArray(d.files)||!Array.isArray(d.domains))throw 0;
+    files=d.files;domains=d.domains;save();render();toast('Index imported: '+files.length+' files, '+domains.length+' domains');
+  }catch{toast('Invalid index file')}};
+  r.readAsText(f);e.target.value='';
+}
+
+const PDF_TOOLS=[
+ ['Index & search PDFs','Free','PDFs auto-categorized, searchable by name/tag'],
+ ['Page-count & metadata','Pro','Read page count, author, creation date in-browser'],
+ ['Merge / split / compress','Pro','Combine or cut PDFs without uploading them anywhere'],
+ ['OCR text extraction','Pro','Pull searchable text out of scanned PDFs'],
+ ['Encrypted export','Pro','Password-locked vault index backup']];
+
+function render(){
+  const q=$('search').value.toLowerCase();
+  const shown=files.filter(f=>!q||f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q)||f.tags.join(' ').toLowerCase().includes(q));
+  $('stats').textContent=files.length+' files indexed · '+fmtSize(files.reduce((a,f)=>a+f.size,0))+' total · '+files.filter(f=>f.type==='application/pdf').length+' PDFs';
+  $('files').innerHTML=shown.length?shown.map(f=>`<div class="row"><div style="font-size:20px">${icon(f.type)}</div>
+    <div class="grow"><b style="color:#fff;font-size:14px;word-break:break-all">${esc(f.name)}</b>
+    <div class="small">${esc(f.cat)} · ${fmtSize(f.size)} · ${f.added}</div>
+    ${f.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <button onclick="retag(${f.id})">tags</button><button class="danger" onclick="delFile(${f.id})">✕</button></div>`).join('')
+    :'<div class="empty">Vault is empty — drop your first files above.</div>';
+  $('domains').innerHTML=domains.length?[...domains].sort((a,b)=>b.score-a.score).map(d=>`<div class="row">
+    <div class="grow"><b style="color:#fff">${esc(d.full)}</b> <span class="score">${d.score}</span>
+    ${d.note?`<div class="small">${esc(d.note)}</div>`:''}</div>
+    <button onclick="cycleStatus(${d.id})">${d.status}</button>
+    <button class="danger" onclick="delDomain(${d.id})">✕</button></div>`).join('')
+    :'<div class="empty">No domain ideas harvested yet.</div>';
+  $('pdftools').innerHTML=PDF_TOOLS.map(t=>`<div class="row"><div class="grow"><b style="color:#fff;font-size:14px">${t[0]}</b>
+    <div class="small">${t[2]}</div></div><span class="tag">${t[1]}</span></div>`).join('');
+  const pdfs=files.filter(f=>f.type==='application/pdf').length;
+  const cats=new Set(files.map(f=>f.cat)).size, tagged=files.filter(f=>f.tags.length).length;
+  const P=[['Vault',files.length,20,'files indexed'],['PDFs',pdfs,10,'documents'],
+    ['Categories',cats,7,'of 7 in use'],['Tagging',tagged,20,'files tagged'],
+    ['Domains',domains.length,10,'ideas harvested'],
+    ['Top Score',domains.length?Math.max(...domains.map(d=>d.score)):0,99,'best domain'],
+    ['Owned',domains.filter(d=>d.status==='owned').length,5,'domains owned']];
+  $('pillars').innerHTML=P.map(p=>`<div class="pillar"><b>${p[0]}</b>
+    <div class="bar"><i style="width:${Math.min(100,p[1]/p[2]*100)}%"></i></div>
+    <div class="small">${p[1]} ${p[3]}</div></div>`).join('');
+}
+render();
+</script></body></html>

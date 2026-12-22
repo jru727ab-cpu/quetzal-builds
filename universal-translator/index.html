@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Translator — Offline Phrasebook | Quetzal Works</title>
+<meta name="description" content="Offline travel phrasebook: 57 essential English phrases in Spanish, French, German, Portuguese, Italian, Japanese and Chinese. Search, favorites, tap-to-speak, no account, no API key.">
+<meta property="og:title" content="Universal Translator — Offline Phrasebook">
+<meta property="og:description" content="57 travel phrases × 7 languages. Search, star favorites, tap to hear it spoken. Works offline.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<style>
+  *{box-sizing:border-box}
+  body{background:#0A0E17;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:0 0 48px}
+  header{padding:20px 16px 12px;text-align:center}
+  h1{margin:0;color:#fff;font-size:26px;letter-spacing:.3px}
+  .sub{color:#94a3b8;font-size:13px;margin-top:6px;line-height:1.5}
+  main{max-width:760px;margin:0 auto;padding:0 14px}
+  .langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .lang{background:#0f172a;border:1px solid #1e293b;color:#cbd5e1;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}
+  .lang.on{background:#155e75;border-color:#22d3ee;color:#fff}
+  .search{width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:13px 14px;color:#fff;font-size:16px}
+  .search:focus{outline:2px solid #22d3ee;border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+  .chip{background:#111827;border:1px solid #1e293b;color:#94a3b8;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .chip.on{background:#1e3a5f;color:#bae6fd;border-color:#38bdf8}
+  .count{color:#64748b;font-size:12px;margin:10px 2px}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin:10px 0;display:flex;gap:12px;align-items:flex-start}
+  .card .txt{flex:1;min-width:0}
+  .en{color:#94a3b8;font-size:13px}
+  .tr{color:#fff;font-size:20px;font-weight:700;margin-top:3px;line-height:1.35;word-break:break-word}
+  .cat{color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-top:5px}
+  .acts{display:flex;flex-direction:column;gap:7px}
+  .act{background:#1e293b;border:0;color:#e2e8f0;border-radius:11px;padding:9px 11px;font-size:15px;cursor:pointer;line-height:1}
+  .act:active{transform:scale(.94)}
+  .act.faved{background:#713f12;color:#fde68a}
+  .empty{text-align:center;color:#64748b;padding:36px 10px;font-size:14px;line-height:1.6}
+  section.box{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin:22px 0}
+  section.box h2{margin:0 0 6px;color:#fff;font-size:17px}
+  section.box p{color:#94a3b8;font-size:13px;line-height:1.55;margin:0 0 12px}
+  section.box input{width:100%;background:#0A0E17;border:1px solid #1e293b;border-radius:12px;padding:12px;color:#fff;font-size:15px;margin:5px 0}
+  .btn{background:#0891b2;border:0;color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;margin-top:8px}
+  .btn:active{transform:scale(.97)}
+  .premium{border-color:#713f12;background:linear-gradient(160deg,#171208,#0f172a)}
+  .price{color:#fbbf24;font-weight:900;font-size:20px}
+  .btn.gold{background:#d97706}
+  footer{text-align:center;color:#475569;font-size:12px;padding:8px 16px;line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#164e63;color:#ecfeff;border:1px solid #22d3ee;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🪶 Universal Translator</h1>
+  <div class="sub">Offline phrasebook — 57 travel phrases in 7 languages.<br>No account. No API key. Tap 🔊 to hear it spoken.</div>
+</header>
+<main>
+  <div class="langs" id="langs"></div>
+  <input class="search" id="search" type="search" placeholder="Search phrases… try “ticket”, “water”, “help”" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <section class="box">
+    <h2>✍️ My Phrases</h2>
+    <p>Save your own phrase for the selected language — a hotel address, an allergy, a name. Stored only on this device.</p>
+    <input id="cu-en" placeholder="English — e.g. I am allergic to peanuts">
+    <input id="cu-tr" placeholder="Translation in the selected language">
+    <button class="btn" onclick="saveCustom()">Save phrase</button>
+    <div id="custom-list"></div>
+  </section>
+
+  <section class="box premium">
+    <h2>⭐ Premium Phrase Pack</h2>
+    <p>500+ phrases, 20 more languages, medical &amp; business packs, pronunciation slow-mode, and printable pocket cards.</p>
+    <div class="price">$4.99 <span style="font-size:12px;color:#94a3b8;font-weight:600">one-time</span></div>
+    <button class="btn gold" onclick="premium()">Get Premium</button>
+  </section>
+</main>
+<footer>Quetzal Works · candidate build<br>Translations are everyday travel phrasing — for medical/legal matters, get a human interpreter.</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const STRIPE_LINK = "https://buy.stripe.com/eVqbJ19ET9TO4aH7Fa9R60z"; // Premium pack checkout — wired only after the pack content exists.
+
+const LANGS = [
+  {code:"es", name:"Español",    label:"🇪🇸 Spanish",    voice:"es-ES"},
+  {code:"fr", name:"Français",   label:"🇫🇷 French",     voice:"fr-FR"},
+  {code:"de", name:"Deutsch",    label:"🇩🇪 German",     voice:"de-DE"},
+  {code:"pt", name:"Português",  label:"🇧🇷 Portuguese", voice:"pt-BR"},
+  {code:"it", name:"Italiano",   label:"🇮🇹 Italian",    voice:"it-IT"},
+  {code:"ja", name:"日本語",      label:"🇯🇵 Japanese",   voice:"ja-JP"},
+  {code:"zh", name:"中文",        label:"🇨🇳 Chinese",    voice:"zh-CN"}
+];
+
+// [category, English, es, fr, de, pt, it, ja, zh]
+const PHRASES = [
+["Basics","Hello","Hola","Bonjour","Hallo","Olá","Ciao","こんにちは","你好"],
+["Basics","Good morning","Buenos días","Bonjour","Guten Morgen","Bom dia","Buongiorno","おはようございます","早上好"],
+["Basics","Good evening","Buenas tardes","Bonsoir","Guten Abend","Boa noite","Buonasera","こんばんは","晚上好"],
+["Basics","Good night","Buenas noches","Bonne nuit","Gute Nacht","Boa noite","Buonanotte","おやすみなさい","晚安"],
+["Basics","Goodbye","Adiós","Au revoir","Auf Wiedersehen","Adeus","Arrivederci","さようなら","再见"],
+["Basics","Please","Por favor","S'il vous plaît","Bitte","Por favor","Per favore","お願いします","请"],
+["Basics","Thank you","Gracias","Merci","Danke","Obrigado(a)","Grazie","ありがとうございます","谢谢"],
+["Basics","You're welcome","De nada","De rien","Gern geschehen","De nada","Prego","どういたしまして","不客气"],
+["Basics","Excuse me","Disculpe","Excusez-moi","Entschuldigung","Com licença","Mi scusi","すみません","打扰一下"],
+["Basics","I'm sorry","Lo siento","Je suis désolé(e)","Es tut mir leid","Desculpe","Mi dispiace","ごめんなさい","对不起"],
+["Basics","Yes","Sí","Oui","Ja","Sim","Sì","はい","是的"],
+["Basics","No","No","Non","Nein","Não","No","いいえ","不"],
+["Basics","How are you?","¿Cómo estás?","Comment allez-vous ?","Wie geht es dir?","Como você está?","Come stai?","お元気ですか？","你好吗？"],
+["Basics","I'm fine, thanks","Estoy bien, gracias","Je vais bien, merci","Mir geht es gut, danke","Estou bem, obrigado(a)","Sto bene, grazie","元気です、ありがとう","我很好，谢谢"],
+["Basics","My name is…","Me llamo…","Je m'appelle…","Ich heiße…","Meu nome é…","Mi chiamo…","私の名前は…です","我叫……"],
+["Basics","Nice to meet you","Mucho gusto","Enchanté(e)","Freut mich","Prazer em conhecê-lo(a)","Piacere di conoscerti","はじめまして","很高兴认识你"],
+["Basics","Do you speak English?","¿Habla inglés?","Parlez-vous anglais ?","Sprechen Sie Englisch?","Você fala inglês?","Parla inglese?","英語を話せますか？","你会说英语吗？"],
+["Basics","I don't understand","No entiendo","Je ne comprends pas","Ich verstehe nicht","Eu não entendo","Non capisco","わかりません","我不明白"],
+["Basics","Can you help me?","¿Puede ayudarme?","Pouvez-vous m'aider ?","Können Sie mir helfen?","Você pode me ajudar?","Può aiutarmi?","助けてもらえますか？","你能帮我吗？"],
+["Basics","Where is the bathroom?","¿Dónde está el baño?","Où sont les toilettes ?","Wo ist die Toilette?","Onde fica o banheiro?","Dov'è il bagno?","トイレはどこですか？","洗手间在哪里？"],
+["Travel","Where is the airport?","¿Dónde está el aeropuerto?","Où est l'aéroport ?","Wo ist der Flughafen?","Onde fica o aeroporto?","Dov'è l'aeroporto?","空港はどこですか？","机场在哪里？"],
+["Travel","How much does this cost?","¿Cuánto cuesta esto?","Combien ça coûte ?","Wie viel kostet das?","Quanto custa isto?","Quanto costa questo?","これはいくらですか？","这个多少钱？"],
+["Travel","I would like a ticket","Quisiera un boleto","Je voudrais un billet","Ich hätte gern ein Ticket","Eu gostaria de um bilhete","Vorrei un biglietto","チケットをください","我想要一张票"],
+["Travel","One ticket, please","Un boleto, por favor","Un billet, s'il vous plaît","Ein Ticket, bitte","Um bilhete, por favor","Un biglietto, per favore","チケットを1枚ください","请给我一张票"],
+["Travel","Where is the train station?","¿Dónde está la estación de tren?","Où est la gare ?","Wo ist der Bahnhof?","Onde fica a estação de trem?","Dov'è la stazione ferroviaria?","駅はどこですか？","火车站在哪里？"],
+["Travel","How do I get to the hotel?","¿Cómo llego al hotel?","Comment aller à l'hôtel ?","Wie komme ich zum Hotel?","Como chego ao hotel?","Come arrivo all'hotel?","ホテルへはどう行きますか？","我怎么去酒店？"],
+["Travel","Turn left","Gire a la izquierda","Tournez à gauche","Links abbiegen","Vire à esquerda","Gira a sinistra","左に曲がってください","左转"],
+["Travel","Turn right","Gire a la derecha","Tournez à droite","Rechts abbiegen","Vire à direita","Gira a destra","右に曲がってください","右转"],
+["Travel","Go straight ahead","Siga recto","Allez tout droit","Geradeaus gehen","Siga em frente","Vai dritto","まっすぐ行ってください","一直往前走"],
+["Travel","Stop here, please","Pare aquí, por favor","Arrêtez-vous ici, s'il vous plaît","Halten Sie hier, bitte","Pare aqui, por favor","Fermati qui, per favore","ここで止めてください","请在这里停"],
+["Travel","I need a taxi","Necesito un taxi","J'ai besoin d'un taxi","Ich brauche ein Taxi","Preciso de um táxi","Ho bisogno di un taxi","タクシーが必要です","我需要一辆出租车"],
+["Travel","Is this seat taken?","¿Está ocupado este asiento?","Cette place est-elle prise ?","Ist dieser Platz besetzt?","Este assento está ocupado?","Questo posto è occupato?","この席は空いていますか？","这个座位有人吗？"],
+["Food","I would like water, please","Quisiera agua, por favor","Je voudrais de l'eau, s'il vous plaît","Ich hätte gern Wasser, bitte","Eu gostaria de água, por favor","Vorrei dell'acqua, per favore","水をください","请给我水"],
+["Food","The menu, please","El menú, por favor","Le menu, s'il vous plaît","Die Speisekarte, bitte","O cardápio, por favor","Il menu, per favore","メニューをください","请给我菜单"],
+["Food","I am hungry","Tengo hambre","J'ai faim","Ich habe Hunger","Estou com fome","Ho fame","お腹が空きました","我饿了"],
+["Food","I am thirsty","Tengo sed","J'ai soif","Ich habe Durst","Estou com sede","Ho sete","喉が渇きました","我渴了"],
+["Food","The check, please","La cuenta, por favor","L'addition, s'il vous plaît","Die Rechnung, bitte","A conta, por favor","Il conto, per favore","お会計をお願いします","请结账"],
+["Food","Not spicy, please","Sin picante, por favor","Pas épicé, s'il vous plaît","Nicht scharf, bitte","Sem pimenta, por favor","Non piccante, per favore","辛くしないでください","请不要辣"],
+["Food","I am vegetarian","Soy vegetariano(a)","Je suis végétarien(ne)","Ich bin Vegetarier(in)","Sou vegetariano(a)","Sono vegetariano(a)","ベジタリアンです","我吃素"],
+["Food","It was delicious","Estaba delicioso","C'était délicieux","Es war köstlich","Estava delicioso","Era delizioso","とても美味しかったです","很好吃"],
+["Emergency","Help!","¡Ayuda!","Au secours !","Hilfe!","Socorro!","Aiuto!","助けて！","救命！"],
+["Emergency","I need a doctor","Necesito un médico","J'ai besoin d'un médecin","Ich brauche einen Arzt","Preciso de um médico","Ho bisogno di un medico","医者が必要です","我需要医生"],
+["Emergency","Call an ambulance","Llame una ambulancia","Appelez une ambulance","Rufen Sie einen Krankenwagen","Chame uma ambulância","Chiama un'ambulanza","救急車を呼んでください","请叫救护车"],
+["Emergency","I am lost","Estoy perdido(a)","Je suis perdu(e)","Ich habe mich verirrt","Estou perdido(a)","Mi sono perso(a)","道に迷いました","我迷路了"],
+["Emergency","I lost my passport","Perdí mi pasaporte","J'ai perdu mon passeport","Ich habe meinen Reisepass verloren","Perdi meu passaporte","Ho perso il passaporto","パスポートをなくしました","我的护照丢了"],
+["Emergency","Where is the hospital?","¿Dónde está el hospital?","Où est l'hôpital ?","Wo ist das Krankenhaus?","Onde fica o hospital?","Dov'è l'ospedale?","病院はどこですか？","医院在哪里？"],
+["Emergency","I need the police","Necesito a la policía","J'ai besoin de la police","Ich brauche die Polizei","Preciso da polícia","Ho bisogno della polizia","警察が必要です","我需要警察"],
+["Emergency","I don't feel well","No me siento bien","Je ne me sens pas bien","Mir geht es nicht gut","Não me sinto bem","Non mi sento bene","気分が悪いです","我不舒服"],
+["Shopping","Too expensive","Demasiado caro","Trop cher","Zu teuer","Muito caro","Troppo caro","高すぎます","太贵了"],
+["Shopping","Can you lower the price?","¿Puede bajar el precio?","Pouvez-vous baisser le prix ?","Können Sie den Preis senken?","Você pode baixar o preço?","Può abbassare il prezzo?","もう少し安くなりますか？","能便宜一点吗？"],
+["Shopping","I am just looking","Solo estoy mirando","Je regarde seulement","Ich schaue nur","Só estou olhando","Sto solo guardando","見ているだけです","我只是看看"],
+["Shopping","Do you accept credit cards?","¿Aceptan tarjetas de crédito?","Acceptez-vous les cartes de crédit ?","Akzeptieren Sie Kreditkarten?","Vocês aceitam cartão de crédito?","Accettate carte di credito?","クレジットカードは使えますか？","你们接受信用卡吗？"],
+["Shopping","What time is it?","¿Qué hora es?","Quelle heure est-il ?","Wie spät ist es?","Que horas são?","Che ore sono?","今何時ですか？","现在几点？"],
+["Shopping","Today","Hoy","Aujourd'hui","Heute","Hoje","Oggi","今日","今天"],
+["Shopping","Tomorrow","Mañana","Demain","Morgen","Amanhã","Domani","明日","明天"],
+["Shopping","See you later","Hasta luego","À plus tard","Bis später","Até logo","A dopo","また後で","待会儿见"],
+["Travel","I need Wi-Fi","Necesito Wi-Fi","J'ai besoin du Wi-Fi","Ich brauche WLAN","Preciso de Wi-Fi","Ho bisogno del Wi-Fi","Wi-Fiが必要です","我需要无线网络"]
+];
+
+const CATS = ["All","★ Favorites","Basics","Travel","Food","Emergency","Shopping"];
+let lang = localStorage.getItem("ut_lang") || "es";
+let cat = "All";
+let favs = new Set(JSON.parse(localStorage.getItem("ut_favs") || "[]"));
+let custom = JSON.parse(localStorage.getItem("ut_custom") || "[]");
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const langIdx = () => LANGS.findIndex(l => l.code === lang);
+const langObj = () => LANGS[langIdx()];
+
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function speak(text, code){
+  if(!("speechSynthesis" in window)){ toast("Speech not supported on this device — show the text instead."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/…/g,""));
+  const voiceLang = (LANGS.find(l => l.code === code) || langObj()).voice;
+  u.lang = voiceLang; u.rate = 0.92;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(code));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast("Copied: " + text); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("Copied: " + text); }
+    catch(_){ toast("Copy failed — long-press the phrase to copy."); }
+    ta.remove();
+  }
+}
+
+function toggleFav(en){
+  favs.has(en) ? favs.delete(en) : favs.add(en);
+  localStorage.setItem("ut_favs", JSON.stringify([...favs]));
+  render();
+}
+
+function renderLangs(){
+  $("langs").innerHTML = LANGS.map(l =>
+    `<button class="lang ${l.code===lang?"on":""}" onclick="setLang('${l.code}')">${l.label}</button>`).join("");
+}
+function setLang(code){
+  lang = code; localStorage.setItem("ut_lang", code);
+  renderLangs(); render(); renderCustom();
+  toast("English → " + langObj().name);
+}
+function renderChips(){
+  $("chips").innerHTML = CATS.map(c =>
+    `<button class="chip ${c===cat?"on":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+function setCat(c){ cat = c; renderChips(); render(); }
+
+function render(){
+  const q = $("search").value.trim().toLowerCase();
+  const i = 2 + langIdx();
+  const rows = PHRASES.filter(p => {
+    if(cat === "★ Favorites" && !favs.has(p[1])) return false;
+    if(cat !== "All" && cat !== "★ Favorites" && p[0] !== cat) return false;
+    if(q && !(p[1].toLowerCase().includes(q) || p[i].toLowerCase().includes(q) || p[0].toLowerCase().includes(q))) return false;
+    return true;
+  });
+  $("count").textContent = rows.length + " phrase" + (rows.length===1?"":"s") + " · English → " + langObj().name + " · works offline";
+  $("list").innerHTML = rows.length ? rows.map(p => `
+    <div class="card">
+      <div class="txt">
+        <div class="en">${esc(p[1])}</div>
+        <div class="tr">${esc(p[i])}</div>
+        <div class="cat">${esc(p[0])}</div>
+      </div>
+      <div class="acts">
+        <button class="act" title="Hear it" onclick="speak(${JSON.stringify(p[i])},'${lang}')">🔊</button>
+        <button class="act" title="Copy" onclick="copyText(${JSON.stringify(p[i])})">📋</button>
+        <button class="act ${favs.has(p[1])?"faved":""}" title="Favorite" onclick="toggleFav(${JSON.stringify(p[1])})">${favs.has(p[1])?"★":"☆"}</button>
+      </div>
+    </div>`).join("")
+  : `<div class="empty">${cat==="★ Favorites" ? "No favorites yet.<br>Tap ☆ on any phrase to pin it here." : "No phrases match.<br>Try a shorter search."}</div>`;
+}
+
+function saveCustom(){
+  const en = $("cu-en").value.trim(), tr = $("cu-tr").value.trim();
+  if(!en || !tr){ toast("Fill in both lines first."); return; }
+  custom.unshift({en, tr, lang, id: Date.now()});
+  localStorage.setItem("ut_custom", JSON.stringify(custom));
+  $("cu-en").value = ""; $("cu-tr").value = "";
+  renderCustom(); toast("Saved to My Phrases");
+}
+function deleteCustom(id){
+  custom = custom.filter(c => c.id !== id);
+  localStorage.setItem("ut_custom", JSON.stringify(custom));
+  renderCustom();
+}
+function renderCustom(){
+  const mine = custom.filter(c => c.lang === lang);
+  $("custom-list").innerHTML = mine.length ? mine.map(c => `
+    <div class="card">
+      <div class="txt"><div class="en">${esc(c.en)}</div><div class="tr">${esc(c.tr)}</div><div class="cat">My phrase</div></div>
+      <div class="acts">
+        <button class="act" onclick="speak(${JSON.stringify(c.tr)},'${c.lang}')">🔊</button>
+        <button class="act" onclick="copyText(${JSON.stringify(c.tr)})">📋</button>
+        <button class="act" onclick="deleteCustom(${c.id})">🗑</button>
+      </div>
+    </div>`).join("")
+  : `<div class="empty">No saved phrases for ${esc(langObj().name)} yet.</div>`;
+}
+
+function premium(){
+  if(STRIPE_LINK){ window.open(STRIPE_LINK, "_blank", "noopener"); }
+  else toast("Premium pack coming soon — the free phrasebook is fully yours.");
+}
+
+$("search").addEventListener("input", render);
+if("speechSynthesis" in window) speechSynthesis.getVoices(); // warm up voice list
+renderLangs(); renderChips(); render(); renderCustom();
+</script>
+</body>
+</html>
