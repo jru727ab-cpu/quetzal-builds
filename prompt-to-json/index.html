@@ -129,7 +129,7 @@
     <section class="pro" aria-label="Pro templates">
       <h2>⭐ Pro Template Pack</h2>
       <p class="hint">The free builder above stays free. Pro is for repeatable production.</p>
-      <div class="price">$9 <small>one-time · candidate price</small></div>
+      <div class="price">$9 <small>one-time</small></div>
       <ul>
         <li>20 production templates — MFC walkout/staredown/KO/winner call, product hero, UGC ad, album cover, game sprite, character sheet + more</li>
         <li>Generator dialects: Kling, Hailuo, PixVerse, Flow/Veo, Grok Imagine — output shaped for each tool</li>
@@ -159,12 +159,12 @@
   </div>
 </main>
 
-<footer>Prompt to JSON · Quetzal Works candidate build · Calculators &amp; builders free — templates are the paid layer. Candidate until Drew locks.</footer>
+<footer>Prompt to JSON · Quetzal Works · quetzalworks.top · Builders free — templates are the paid layer.</footer>
 <div id="toast" role="status"></div>
 
 <script>
-// Stripe Payment Link for the $9 Pro Template Pack goes here when Drew locks pricing.
-// Leave empty in candidate builds — buyPro() explains instead of dead-ending.
+// Stripe Payment Link — Pro Template Pack
+
 const STRIPE_LINK = "https://buy.stripe.com/6oU9AT5oDaXS4aHaRm9R60w";
 
 const PRESETS = {
@@ -264,7 +264,7 @@ function collect(){
     medium: v.medium,
     details: details,
     negative_prompt: v.negative,
-    meta: { tool:"Prompt to JSON", brand:"Quetzal Works", preset: activePreset||"custom", version:"candidate-1" }
+    meta: { tool:"Prompt to JSON", brand:"Quetzal Works", preset: activePreset||"custom", version:"1" }
   };
   // Drop empty strings so the JSON stays clean; keep structure fields.
   ["prompt","subject","action","style","mood","lighting","camera","setting","colors","negative_prompt"].forEach(k=>{ if(!obj[k]) delete obj[k]; });
@@ -398,7 +398,7 @@ function downloadDialect(){if($("dialect").value!=="universal"&&!isPro)return ne
 
 function buyPro(){
   if(STRIPE_LINK){ window.open(STRIPE_LINK,"_blank","noopener,noreferrer"); }
-  else toast("Pro checkout not wired yet — candidate build. Drew locks price first.");
+  else toast("Pro checkout opens soon.");
 }
 
 // Restore last session, else start on the MFC preset so first paint shows value.

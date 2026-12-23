@@ -35,7 +35,7 @@ ol{margin:8px 0;padding-left:20px;font-size:13px;color:#cbd5e1}
 footer{text-align:center;color:#64748b;font-size:12px;padding:24px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:12px;font-size:13px;display:none;z-index:9}
 </style></head><body>
-<header><h1>🪶 Monetize<span>It</span></h1><div class="sub">20 micro-SaaS blueprints · audience, price, build steps, first-dollar path · Quetzal Works candidate</div></header>
+<header><h1>🪶 Monetize<span>It</span></h1><div class="sub">20 micro-SaaS blueprints · audience, price, build steps, first-dollar path · Quetzal Works</div></header>
 <main>
 
 <section class="card"><h2>🧮 Revenue-Goal Calculator <span class="small">(free, always)</span></h2>
@@ -56,14 +56,14 @@ footer{text-align:center;color:#64748b;font-size:12px;padding:24px}
 
 <section class="teaser" style="margin-top:20px"><h2>🔓 The Full Blueprint Pack</h2>
 <p>All 20 blueprints expanded: landing-page copy angles, pricing ladders, launch checklists, and the exact first 10 customers playbook for each.</p>
-<p><span class="price" style="font-size:22px">$14</span> <span class="small">one-time · candidate price, Drew locks</span></p>
+<p><span class="price" style="font-size:22px">$14</span> <span class="small">one-time</span></p>
 <button class="cta" onclick="buyPack()">Get the Full Pack</button>
 <p class="small">Free explorer stays free. The pack is depth, not a paywall on the basics.</p></section>
 </main>
-<footer>Quetzal Works · Apps. Games. Tools. News. · Candidate build — nothing locked until Drew locks it.</footer>
+<footer>Quetzal Works · Apps. Games. Tools. News. · quetzalworks.top</footer>
 <div id="toast"></div>
 <script>
-// Paid pack link goes here when Drew creates it. Empty = teaser only, no fake checkout.
+// Paid pack link
 const STRIPE_LINK = "https://buy.stripe.com/3cIcN518n0jeePl6B69R60x";
 
 const BLUEPRINTS=[
@@ -118,7 +118,7 @@ function calc(){
  <span class="small">At ${traffic.toLocaleString()} visitors/mo that's a <b style="font-size:14px">${conv.toFixed(2)}%</b> conversion rate — ${conv<2?'healthy, go get traffic':conv<5?'ambitious but possible with a warm audience':'too high for cold traffic: raise price or lower the goal'}.</span>`;
 }
 function buyPack(){
- if(!STRIPE_LINK)return toast('Full pack not on sale yet — candidate build, Drew locks price + link first.');
+ if(!STRIPE_LINK)return toast('Full pack opens soon.');
  window.open(STRIPE_LINK,'_blank','noopener,noreferrer');
 }
 render();calc();

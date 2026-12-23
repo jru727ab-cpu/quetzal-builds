@@ -27,7 +27,7 @@ button.primary{background:#0891b2}button.gold{background:#b45309}button.danger{b
 .drop.over{border-color:#0891b2;color:#a5f3fc}
 </style></head>
 <body>
-<header><div><h1>🗄️ Aetna Vault</h1><div class="sub">Quetzal Works candidate · files stay on this device · index saved locally</div></div>
+<header><div><h1>🗄️ Aetna Vault</h1><div class="sub">Quetzal Works · files stay on this device · index saved locally</div></div>
 <div><button onclick="exportIndex()">Export index</button><label><button onclick="document.getElementById('imp').click()">Import index</button></label>
 <input id="imp" type="file" accept=".json" style="display:none" onchange="importIndex(event)"></div></header>
 
@@ -48,7 +48,7 @@ button.primary{background:#0891b2}button.gold{background:#b45309}button.danger{b
 <section><h2>📄 PDF Tools</h2><div class="sub">What the vault does with PDFs today — and what's in the paid tier.</div>
 <div id="pdftools"></div>
 <button class="gold" onclick="pro()">Unlock Aetna Pro — $9</button>
-<div class="small">Pro (candidate): merge/split/compress in-browser, OCR text extraction, unlimited vaults, encrypted export. Not on sale yet — nothing charged.</div>
+<div class="small">Pro: merge/split/compress in-browser, OCR text extraction, unlimited vaults, encrypted export. Not on sale yet — nothing charged.</div>
 
 <h2 style="margin-top:18px">🌐 Domain Harvester</h2><div class="sub">Save domain ideas, score them, keep the winners.</div>
 <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px">
@@ -59,7 +59,7 @@ button.primary{background:#0891b2}button.gold{background:#b45309}button.danger{b
 </main>
 <div id="toast"></div>
 <script>
-const STRIPE_LINK = "https://buy.stripe.com/4gM3cv18n4zu9v11gM9R60y"; // Aetna Pro $9 — wire aDay Payment Link here when Drew locks; empty = not on sale
+const STRIPE_LINK = "https://buy.stripe.com/4gM3cv18n4zu9v11gM9R60y"; // Aetna Pro $9
 let files = JSON.parse(localStorage.getItem('av_files')||'[]');
 let domains = JSON.parse(localStorage.getItem('av_domains')||'[]');
 const $=id=>document.getElementById(id);
@@ -109,7 +109,7 @@ function cycleStatus(id){const d=domains.find(x=>x.id===id);
 function delDomain(id){domains=domains.filter(d=>d.id!==id);save();render()}
 
 function pro(){ if(STRIPE_LINK)window.open(STRIPE_LINK,'_blank','noopener');
-  else toast('Aetna Pro is not on sale yet — candidate build, nothing charged.'); }
+  else toast('Aetna Pro opens soon — nothing charged.'); }
 
 function exportIndex(){
   const blob=new Blob([JSON.stringify({app:'aetna-vault',version:1,files,domains},null,2)],{type:'application/json'});

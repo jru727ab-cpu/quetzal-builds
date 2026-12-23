@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EXTRAXTION — Quetzal Works Candidate</title>
+<title>EXTRAXTION — Quetzal Works</title>
 <meta name="description" content="Extract Water, Fire, Air and Metals. Upgrade Extraxtors, salvage relics, unlock the Chronicles before the Year 7000 reset.">
 <meta property="og:title" content="EXTRAXTION">
 <meta property="og:description" content="An elemental idle extraction game. Four reserves. Ancient relics. One countdown to Year 7000.">
@@ -107,7 +107,7 @@
   <div class="brand">
     <div>
       <h1>EXTRA<span class="x">X</span>TION</h1>
-      <div class="sub">Quetzal Works candidate · elemental idle extraction</div>
+      <div class="sub">Quetzal Works · elemental idle extraction · quetzalworks.top</div>
     </div>
     <div class="shards">◆ <span id="shards">0</span> Shards</div>
   </div>
@@ -145,9 +145,8 @@
 
     <!-- Countdown -->
     <section class="card">
-      <h2>⏳ Countdown to the Year 7000 Reset</h2>
-      <p class="hint">The Chronicles say the vaults seal and the world re-links at the turn of Year 7000.
-        Every reserve you extract before then is proof you were awake for it.</p>
+      <h2>⏳ Countdown to Year 7000</h2>
+      <p class="hint">The Chronicles count toward Year 7000. Why? Extract. Salvage. Decode. The answer is buried in the reserves.</p>
       <div class="count">
         <div><b id="cdY">—</b><span>Years</span></div>
         <div><b id="cdD">—</b><span>Days</span></div>
@@ -163,7 +162,7 @@
     <!-- Extraxtors -->
     <section class="card span2">
       <h2>⚙️ Extraxtors</h2>
-      <p class="hint">Buy tiers with Shards earned in play, or take the shortcut when payment links go live.
+      <p class="hint">Buy tiers with Shards earned in play, or take the paid shortcut — every tier stays earnable free.
         Every tier can be leveled up — each level adds its full base rate again.</p>
       <div id="tiers"></div>
     </section>
@@ -208,7 +207,7 @@
 </div>
 
 <footer>
-  EXTRAXTION · a Quetzal Works rebuild candidate — not locked until Drew says so.<br>
+  EXTRAXTION · Quetzal Works · quetzalworks.top<br>
   Extract. Refine. Salvage. Decode. Before Year 7000.
 </footer>
 
@@ -225,9 +224,9 @@
 <script>
 "use strict";
 /* ============================================================
-   EXTRAXTION — Quetzal Works rebuild candidate
+   EXTRAXTION — Quetzal Works
    Single-file idle game. No external dependencies.
-   Payment teasers: fill STRIPE_LINKS when Drew approves live links.
+   Payment links: STRIPE_LINKS.
    ============================================================ */
 const STRIPE_LINKS = {
   pulse:   "https://buy.stripe.com/14AeVd04jgicePlcZu9R60A",   // $1.99 teaser — placeholder, intentionally empty
@@ -587,7 +586,7 @@ function renderCountdown(){
   document.getElementById("cdM").textContent = mins;
   document.getElementById("cdNote").textContent =
     "That is roughly " + fmt((target-now)/(24*3600*1000)) +
-    " days of extraction left. Plenty of time to become a legend — no time to waste.";
+    " days on the Chronicle clock. What happens at zero is for operatives to discover.";
 }
 
 /* ---------- offline gains + loop ---------- */
